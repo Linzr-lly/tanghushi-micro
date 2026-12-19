@@ -1,0 +1,1030 @@
+{
+  "recipes": [
+    {
+      "id": "oats",
+      "name": "无糖莓果烤燕麦",
+      "image": "images/meal-oats.webp",
+      "alt": "烤燕麦配蓝莓、树莓与杏仁片，盛在麻点陶碗中，无添加糖浆",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "tags": [
+        "早餐",
+        "低GI",
+        "高纤"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "o1",
+          "name": "钢切燕麦",
+          "amount": 60,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "o2",
+          "name": "低脂牛奶",
+          "amount": 150,
+          "unit": "毫升",
+          "aisle": "dairy",
+          "scalable": true
+        },
+        {
+          "id": "o3",
+          "name": "无糖希腊酸奶",
+          "amount": 200,
+          "unit": "克",
+          "aisle": "dairy",
+          "scalable": true
+        },
+        {
+          "id": "o4",
+          "name": "蓝莓",
+          "amount": 60,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "o5",
+          "name": "树莓",
+          "amount": 60,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "o6",
+          "name": "杏仁片",
+          "amount": 20,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "o7",
+          "name": "草莓",
+          "amount": 80,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "o8",
+          "name": "肉桂粉",
+          "amount": 1,
+          "unit": "茶匙",
+          "aisle": "pantry",
+          "scalable": false
+        }
+      ],
+      "steps": [
+        "烤箱预热至 190°C，取一只浅口烤碗，内壁薄薄刷一层油。",
+        "钢切燕麦与低脂牛奶按 1 : 2.5 混合，拌入无糖希腊酸奶与肉桂粉，静置 5 分钟。",
+        "拌入一半蓝莓与树莓，把表面铺平——用莓果天然果香替代糖浆。",
+        "送入烤箱中层烤 22 分钟，至边缘微焦、中心轻晃有弹性。",
+        "出炉撒杏仁片、剩余莓果与切块草莓，趁热上桌。"
+      ],
+      "nutrition": {
+        "calories": 310,
+        "carbs": 40,
+        "fiber": 8,
+        "protein": 19,
+        "gi": "low"
+      },
+      "diabetesTip": "钢切燕麦比即食燕麦升糖更慢；用肉桂和莓果的天然甜味替代枫糖浆，避免添加糖造成餐后血糖冲高。搭配无糖酸奶补足蛋白质，延缓胃排空。",
+      "swapNote": "去掉枫糖浆与高糖无花果，改用肉桂 + 低 GI 莓果 + 无糖希腊酸奶。"
+    },
+    {
+      "id": "salmon",
+      "name": "香草三文鱼藜麦碗",
+      "image": "images/meal-salmon.webp",
+      "alt": "香草煎三文鱼配芦笋、西兰花与藜麦，挤柠檬汁，盛在陶盘中",
+      "prepMinutes": 15,
+      "cookMinutes": 15,
+      "tags": [
+        "晚餐",
+        "低GI",
+        "高蛋白"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "s1",
+          "name": "三文鱼排",
+          "amount": 300,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "s2",
+          "name": "芦笋",
+          "amount": 200,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "s3",
+          "name": "西兰花",
+          "amount": 150,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "s4",
+          "name": "柠檬",
+          "amount": 1,
+          "unit": "个",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "s5",
+          "name": "藜麦",
+          "amount": 80,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "s6",
+          "name": "新鲜百里香",
+          "amount": 10,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "s7",
+          "name": "橄榄油",
+          "amount": 1,
+          "unit": "汤匙",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "s8",
+          "name": "海盐",
+          "amount": 0.5,
+          "unit": "茶匙",
+          "aisle": "pantry",
+          "scalable": false
+        },
+        {
+          "id": "s9",
+          "name": "黑胡椒",
+          "amount": 1,
+          "unit": "撮",
+          "aisle": "pantry",
+          "scalable": false
+        }
+      ],
+      "steps": [
+        "藜麦冲洗后加两倍水煮 12 分钟，关火焖 5 分钟，用叉子拨松。",
+        "三文鱼两面抹少许海盐与黑胡椒，鱼皮朝下静置 5 分钟逼出水分，再用厨房纸吸干。",
+        "平底锅烧热橄榄油，鱼皮朝下入锅，中火煎 6 分钟不要翻动，翻面再煎 2 分钟。",
+        "同锅下芦笋、西兰花与百里香，撒少许盐，加水盖焖 3 分钟至断生。",
+        "藜麦铺底，放上三文鱼与蔬菜，挤半个柠檬汁，配柠檬角上桌。"
+      ],
+      "nutrition": {
+        "calories": 550,
+        "carbs": 35,
+        "fiber": 7,
+        "protein": 40,
+        "gi": "low"
+      },
+      "diabetesTip": "藜麦是低 GI 优质主食，富含膳食纤维；三文鱼的 Omega-3 与优质蛋白有助于改善胰岛素敏感性。 增加非淀粉蔬菜比例提升饱腹感，海盐减半控制钠摄入。",
+      "swapNote": "保留低 GI 藜麦与三文鱼，盐量减半、橄榄油减量，新增西兰花并提高蔬菜比例。"
+    },
+    {
+      "id": "pasta",
+      "name": "番茄罗勒全麦意面",
+      "image": "images/meal-pasta.webp",
+      "alt": "樱桃番茄罗勒全麦意面配鹰嘴豆与菠菜，淋橄榄油，盛在麻点陶碗中",
+      "prepMinutes": 10,
+      "cookMinutes": 15,
+      "tags": [
+        "午餐",
+        "低GI",
+        "高纤"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "p1",
+          "name": "全麦意面",
+          "amount": 120,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "p2",
+          "name": "樱桃番茄",
+          "amount": 250,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "p3",
+          "name": "鹰嘴豆（熟）",
+          "amount": 100,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "p4",
+          "name": "菠菜",
+          "amount": 100,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "p5",
+          "name": "新鲜罗勒",
+          "amount": 20,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "p6",
+          "name": "大蒜",
+          "amount": 3,
+          "unit": "瓣",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "p7",
+          "name": "帕玛森芝士",
+          "amount": 25,
+          "unit": "克",
+          "aisle": "dairy",
+          "scalable": true
+        },
+        {
+          "id": "p8",
+          "name": "橄榄油",
+          "amount": 1,
+          "unit": "汤匙",
+          "aisle": "pantry",
+          "scalable": true
+        }
+      ],
+      "steps": [
+        "大锅烧水，水开后加一撮盐，下全麦意面按包装时间少煮 1 分钟，保留嚼劲以延缓升糖。",
+        "樱桃番茄对半切，大蒜切片，罗勒叶撕成小片，菠菜洗净。",
+        "平底锅小火热橄榄油，下蒜片煸到微黄，倒入番茄转中火炒 8 分钟至出汁。",
+        "下鹰嘴豆与菠菜翻炒 2 分钟，捞入意面，加半勺煮面水同炒 1 分钟让酱汁挂住面身。",
+        "关火撒罗勒与现刨帕玛森，拌匀立即装盘。"
+      ],
+      "nutrition": {
+        "calories": 440,
+        "carbs": 62,
+        "fiber": 12,
+        "protein": 19,
+        "gi": "low"
+      },
+      "diabetesTip": "全麦意面保留麸皮与胚芽，GI 明显低于精制通心粉；鹰嘴豆同时补充植物蛋白与可溶性纤维。控制意面干重、增加菠菜，降低单餐碳水负荷。",
+      "swapNote": "精制通心粉 → 全麦意面，新增鹰嘴豆与菠菜，芝士与橄榄油减量。"
+    },
+    {
+      "id": "curry",
+      "name": "椰香鹰嘴豆咖喱",
+      "image": "images/meal-curry.webp",
+      "alt": "金黄鹰嘴豆菠菜西兰花咖喱，撒香菜，配全麦薄饼",
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "tags": [
+        "晚餐",
+        "低GI",
+        "高纤"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "c1",
+          "name": "鹰嘴豆（熟）",
+          "amount": 250,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "c2",
+          "name": "低脂椰浆",
+          "amount": 100,
+          "unit": "毫升",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "c3",
+          "name": "无糖希腊酸奶",
+          "amount": 100,
+          "unit": "克",
+          "aisle": "dairy",
+          "scalable": true
+        },
+        {
+          "id": "c4",
+          "name": "菠菜",
+          "amount": 150,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "c5",
+          "name": "西兰花",
+          "amount": 150,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "c6",
+          "name": "洋葱",
+          "amount": 1,
+          "unit": "个",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "c7",
+          "name": "咖喱粉",
+          "amount": 2,
+          "unit": "茶匙",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "c8",
+          "name": "香菜",
+          "amount": 15,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "c9",
+          "name": "全麦薄饼",
+          "amount": 1,
+          "unit": "张",
+          "aisle": "bakery",
+          "scalable": true
+        }
+      ],
+      "steps": [
+        "洋葱切丁，中火炒 6 分钟至透明微甜；西兰花掰小朵焯水 2 分钟。",
+        "下咖喱粉炒 30 秒出香，倒入鹰嘴豆翻匀裹上香料。",
+        "注入低脂椰浆，小火煮 10 分钟至汤汁略稠，关火后拌入无糖希腊酸奶增稠。",
+        "下菠菜与西兰花煮 2 分钟至塌软，尝味补盐。",
+        "全麦薄饼切四角干锅烙热，咖喱盛碗撒香菜，每人配两块饼上桌。"
+      ],
+      "nutrition": {
+        "calories": 480,
+        "carbs": 63,
+        "fiber": 16,
+        "protein": 23,
+        "gi": "low"
+      },
+      "diabetesTip": "鹰嘴豆是低 GI 豆类明星，富含可溶性纤维，有助于平稳餐后血糖。用低脂椰浆 + 无糖酸奶替代全脂椰浆，降低饱和脂肪；印度饼换全麦薄饼并控制到每人两块。",
+      "swapNote": "全脂椰浆 → 低脂椰浆 + 无糖酸奶；印度饼 → 全麦薄饼减量；新增西兰花。"
+    },
+    {
+      "id": "toast",
+      "name": "水波蛋牛油果全麦吐司",
+      "image": "images/meal-toast.webp",
+      "alt": "全麦吐司配水波蛋、牛油果泥、樱桃萝卜片与微型芽菜",
+      "prepMinutes": 8,
+      "cookMinutes": 7,
+      "tags": [
+        "早餐",
+        "低GI",
+        "高蛋白"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "t1",
+          "name": "全麦酸种面包",
+          "amount": 2,
+          "unit": "片",
+          "aisle": "bakery",
+          "scalable": true
+        },
+        {
+          "id": "t2",
+          "name": "牛油果",
+          "amount": 1,
+          "unit": "个",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "t3",
+          "name": "鸡蛋",
+          "amount": 2,
+          "unit": "个",
+          "aisle": "dairy",
+          "scalable": true
+        },
+        {
+          "id": "t4",
+          "name": "樱桃萝卜",
+          "amount": 3,
+          "unit": "个",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "t5",
+          "name": "微型芽菜",
+          "amount": 20,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "t6",
+          "name": "柠檬汁",
+          "amount": 1,
+          "unit": "茶匙",
+          "aisle": "produce",
+          "scalable": true
+        }
+      ],
+      "steps": [
+        "小锅烧水至微沸，加一勺白醋，用勺背划出旋涡，打入鸡蛋煮 3 分钟。",
+        "全麦酸种面包片入烤箱或干锅烤至两面金黄脆边。",
+        "牛油果压成粗泥，拌入柠檬汁与一撮盐。",
+        "牛油果泥抹在吐司上，摆上沥干的水波蛋。",
+        "刨几片樱桃萝卜，撒微型芽菜，再磨一点黑胡椒即可。"
+      ],
+      "nutrition": {
+        "calories": 310,
+        "carbs": 28,
+        "fiber": 9,
+        "protein": 12,
+        "gi": "low"
+      },
+      "diabetesTip": "全麦酸种面包 GI 低于普通白吐司；牛油果的单不饱和脂肪与鸡蛋蛋白搭配，能延缓碳水吸收、增加饱腹感。这份碳水约 28 克，是控糖友好的早餐分量。",
+      "swapNote": "酸种白面包 → 全麦酸种面包，保留牛油果与水波蛋的优质脂肪/蛋白组合。"
+    },
+    {
+      "id": "soup",
+      "name": "烤番茄红扁豆浓汤",
+      "image": "images/meal-soup.webp",
+      "alt": "丝滑烤番茄红扁豆浓汤，撒烤南瓜籽与香草油",
+      "prepMinutes": 10,
+      "cookMinutes": 35,
+      "tags": [
+        "午餐",
+        "低GI",
+        "高纤"
+      ],
+      "baseServings": 2,
+      "ingredients": [
+        {
+          "id": "g1",
+          "name": "番茄",
+          "amount": 500,
+          "unit": "克",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "g2",
+          "name": "红扁豆",
+          "amount": 120,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "g3",
+          "name": "洋葱",
+          "amount": 1,
+          "unit": "个",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "g4",
+          "name": "大蒜",
+          "amount": 2,
+          "unit": "瓣",
+          "aisle": "produce",
+          "scalable": true
+        },
+        {
+          "id": "g5",
+          "name": "低钠蔬菜高汤",
+          "amount": 600,
+          "unit": "毫升",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "g6",
+          "name": "橄榄油",
+          "amount": 1,
+          "unit": "汤匙",
+          "aisle": "pantry",
+          "scalable": true
+        },
+        {
+          "id": "g7",
+          "name": "烤南瓜籽",
+          "amount": 20,
+          "unit": "克",
+          "aisle": "pantry",
+          "scalable": true
+        }
+      ],
+      "steps": [
+        "番茄对半切，切面朝上，淋一半橄榄油，200°C 烤 20 分钟至边缘起皱。",
+        "汤锅中火炒洋葱与蒜末 5 分钟，下红扁豆翻匀。",
+        "倒入低钠高汤与烤好的番茄，小火煮 15 分钟至扁豆散开。",
+        "手持搅拌棒打成顺滑浓汤，尝味补盐。",
+        "盛碗淋一圈橄榄油，撒烤南瓜籽上桌。"
+      ],
+      "nutrition": {
+        "calories": 400,
+        "carbs": 52,
+        "fiber": 11,
+        "protein": 18,
+        "gi": "low"
+      },
+      "diabetesTip": "红扁豆富含可溶性纤维与植物蛋白，升糖缓慢且饱腹感强；用烤南瓜籽替代精制面包丁，补充健康脂肪。低钠高汤有助于血压管理。",
+      "swapNote": "精制面包丁 → 烤南瓜籽；普通高汤 → 低钠蔬菜高汤；橄榄油减量。"
+    }
+  ],
+  "initialPlan": [
+    {
+      "day": "mon",
+      "meal": "breakfast",
+      "recipeId": "oats"
+    },
+    {
+      "day": "mon",
+      "meal": "lunch",
+      "recipeId": "toast"
+    },
+    {
+      "day": "mon",
+      "meal": "dinner",
+      "recipeId": "pasta"
+    },
+    {
+      "day": "tue",
+      "meal": "breakfast",
+      "recipeId": "oats"
+    },
+    {
+      "day": "tue",
+      "meal": "lunch",
+      "recipeId": "soup"
+    },
+    {
+      "day": "tue",
+      "meal": "dinner",
+      "recipeId": "salmon"
+    },
+    {
+      "day": "wed",
+      "meal": "breakfast",
+      "recipeId": "toast"
+    },
+    {
+      "day": "wed",
+      "meal": "lunch",
+      "recipeId": "curry"
+    },
+    {
+      "day": "wed",
+      "meal": "dinner",
+      "recipeId": "salmon"
+    },
+    {
+      "day": "thu",
+      "meal": "breakfast",
+      "recipeId": "oats"
+    },
+    {
+      "day": "thu",
+      "meal": "lunch",
+      "recipeId": "pasta"
+    },
+    {
+      "day": "thu",
+      "meal": "dinner",
+      "recipeId": "curry"
+    },
+    {
+      "day": "fri",
+      "meal": "breakfast",
+      "recipeId": "toast"
+    },
+    {
+      "day": "fri",
+      "meal": "lunch",
+      "recipeId": "soup"
+    },
+    {
+      "day": "fri",
+      "meal": "dinner",
+      "recipeId": "salmon"
+    },
+    {
+      "day": "sat",
+      "meal": "breakfast",
+      "recipeId": "oats"
+    },
+    {
+      "day": "sat",
+      "meal": "lunch",
+      "recipeId": "curry"
+    },
+    {
+      "day": "sat",
+      "meal": "dinner",
+      "recipeId": "pasta"
+    },
+    {
+      "day": "sun",
+      "meal": "breakfast",
+      "recipeId": "toast"
+    },
+    {
+      "day": "sun",
+      "meal": "lunch",
+      "recipeId": "salmon"
+    },
+    {
+      "day": "sun",
+      "meal": "dinner",
+      "recipeId": "soup"
+    }
+  ],
+  "initialPantry": [
+    {
+      "id": "pa1",
+      "name": "橄榄油",
+      "stock": "in"
+    },
+    {
+      "id": "pa2",
+      "name": "海盐",
+      "stock": "in"
+    },
+    {
+      "id": "pa3",
+      "name": "钢切燕麦",
+      "stock": "low"
+    },
+    {
+      "id": "pa4",
+      "name": "藜麦",
+      "stock": "in"
+    },
+    {
+      "id": "pa5",
+      "name": "无糖希腊酸奶",
+      "stock": "low"
+    },
+    {
+      "id": "pa6",
+      "name": "大蒜",
+      "stock": "in"
+    },
+    {
+      "id": "pa7",
+      "name": "肉桂粉",
+      "stock": "in"
+    }
+  ],
+  "seedGroceries": [
+    {
+      "id": "钢切燕麦|克",
+      "name": "钢切燕麦",
+      "amount": 240,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "低脂牛奶|毫升",
+      "name": "低脂牛奶",
+      "amount": 600,
+      "unit": "毫升",
+      "aisle": "dairy",
+      "checked": false
+    },
+    {
+      "id": "无糖希腊酸奶|克",
+      "name": "无糖希腊酸奶",
+      "amount": 1100,
+      "unit": "克",
+      "aisle": "dairy",
+      "checked": false
+    },
+    {
+      "id": "蓝莓|克",
+      "name": "蓝莓",
+      "amount": 240,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "树莓|克",
+      "name": "树莓",
+      "amount": 240,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "杏仁片|克",
+      "name": "杏仁片",
+      "amount": 80,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "草莓|克",
+      "name": "草莓",
+      "amount": 320,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "肉桂粉|茶匙",
+      "name": "肉桂粉",
+      "amount": 4,
+      "unit": "茶匙",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "全麦酸种面包|片",
+      "name": "全麦酸种面包",
+      "amount": 8,
+      "unit": "片",
+      "aisle": "bakery",
+      "checked": false
+    },
+    {
+      "id": "牛油果|个",
+      "name": "牛油果",
+      "amount": 4,
+      "unit": "个",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "鸡蛋|个",
+      "name": "鸡蛋",
+      "amount": 8,
+      "unit": "个",
+      "aisle": "dairy",
+      "checked": false
+    },
+    {
+      "id": "樱桃萝卜|个",
+      "name": "樱桃萝卜",
+      "amount": 12,
+      "unit": "个",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "微型芽菜|克",
+      "name": "微型芽菜",
+      "amount": 80,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "柠檬汁|茶匙",
+      "name": "柠檬汁",
+      "amount": 4,
+      "unit": "茶匙",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "全麦意面|克",
+      "name": "全麦意面",
+      "amount": 360,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "樱桃番茄|克",
+      "name": "樱桃番茄",
+      "amount": 750,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "鹰嘴豆（熟）|克",
+      "name": "鹰嘴豆（熟）",
+      "amount": 1050,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "菠菜|克",
+      "name": "菠菜",
+      "amount": 750,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "新鲜罗勒|克",
+      "name": "新鲜罗勒",
+      "amount": 60,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "大蒜|瓣",
+      "name": "大蒜",
+      "amount": 15,
+      "unit": "瓣",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "帕玛森芝士|克",
+      "name": "帕玛森芝士",
+      "amount": 75,
+      "unit": "克",
+      "aisle": "dairy",
+      "checked": false
+    },
+    {
+      "id": "橄榄油|汤匙",
+      "name": "橄榄油",
+      "amount": 10,
+      "unit": "汤匙",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "番茄|克",
+      "name": "番茄",
+      "amount": 1500,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "红扁豆|克",
+      "name": "红扁豆",
+      "amount": 360,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "洋葱|个",
+      "name": "洋葱",
+      "amount": 6,
+      "unit": "个",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "低钠蔬菜高汤|毫升",
+      "name": "低钠蔬菜高汤",
+      "amount": 1800,
+      "unit": "毫升",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "烤南瓜籽|克",
+      "name": "烤南瓜籽",
+      "amount": 60,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "三文鱼排|克",
+      "name": "三文鱼排",
+      "amount": 1200,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "芦笋|克",
+      "name": "芦笋",
+      "amount": 800,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "西兰花|克",
+      "name": "西兰花",
+      "amount": 1050,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "柠檬|个",
+      "name": "柠檬",
+      "amount": 4,
+      "unit": "个",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "藜麦|克",
+      "name": "藜麦",
+      "amount": 320,
+      "unit": "克",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "新鲜百里香|克",
+      "name": "新鲜百里香",
+      "amount": 40,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "海盐|茶匙",
+      "name": "海盐",
+      "amount": 2,
+      "unit": "茶匙",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "黑胡椒|撮",
+      "name": "黑胡椒",
+      "amount": 4,
+      "unit": "撮",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "低脂椰浆|毫升",
+      "name": "低脂椰浆",
+      "amount": 300,
+      "unit": "毫升",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "咖喱粉|茶匙",
+      "name": "咖喱粉",
+      "amount": 6,
+      "unit": "茶匙",
+      "aisle": "pantry",
+      "checked": false
+    },
+    {
+      "id": "香菜|克",
+      "name": "香菜",
+      "amount": 45,
+      "unit": "克",
+      "aisle": "produce",
+      "checked": false
+    },
+    {
+      "id": "全麦薄饼|张",
+      "name": "全麦薄饼",
+      "amount": 3,
+      "unit": "张",
+      "aisle": "bakery",
+      "checked": false
+    }
+  ]
+}

@@ -12,6 +12,7 @@ services:
     depends_on:
       - auth-service
       - qa-service
+      - meal-service
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
@@ -71,3 +72,15 @@ services:
     depends_on:
       - knowledge-service
       - auth-service
+
+  meal-service:
+    image: eclipse-temurin:17-jre
+    container_name: tanghushi-meal
+    command: java -jar /app/meal.jar
+    volumes:
+      - ./tanghushi-meal/target/tanghushi-meal-1.0.0.jar:/app/meal.jar:ro
+    environment:
+      SERVER_PORT: "8084"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
+    expose:
+      - "8084"

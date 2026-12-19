@@ -23,6 +23,7 @@
         <module>tanghushi-auth</module>
         <module>tanghushi-knowledge</module>
         <module>tanghushi-qa</module>
+        <module>tanghushi-meal</module>
     </modules>
 
     <properties>

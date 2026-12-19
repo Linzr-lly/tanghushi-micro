@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: tanghushi-meal
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+tangnurse:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-only-insecure-secret-change-me-please-32bytes}
+  meal:
+    # 首次登录时按种子 JSON 初始化该用户的七天计划/采购/库存（幂等：已有数据则跳过）
+    seed-on-first-visit: ${MEAL_SEED_ON_FIRST_VISIT:true}
