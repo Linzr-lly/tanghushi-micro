@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "chunk_id": { "type": "long" },
+      "doc_id": { "type": "long" },
+      "chunk_no": { "type": "integer" },
+      "title": { "type": "text", "analyzer": "standard" },
+      "content": { "type": "text", "analyzer": "standard" },
+      "chapter": { "type": "keyword" },
+      "content_type": { "type": "integer" },
+      "emb": {
+        "type": "dense_vector",
+        "dims": 1024,
+        "index": true,
+        "similarity": "cosine",
+        "index_options": {
+          "type": "hnsw",
+          "m": 16,
+          "ef_construction": 100
+        }
+      }
+    }
+  }
+}

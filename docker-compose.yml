@@ -1,0 +1,73 @@
+# C-2 微服务编排（路线 B：无注册中心，compose 服务名直连 + Nginx 网关）
+# 前置：先 mvn package -DskipTests 生成三个 jar
+# 统一入口：http://localhost:8080（Nginx）；下游服务不对外暴露端口，只监听 compose 内网
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: tanghushi-gateway
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - auth-service
+      - qa-service
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: tanghushi-es
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+
+  auth-service:
+    image: eclipse-temurin:17-jre
+    container_name: tanghushi-auth
+    command: java -jar /app/auth.jar
+    volumes:
+      - ./tanghushi-auth/target/tanghushi-auth-1.0.0.jar:/app/auth.jar:ro
+    environment:
+      SERVER_PORT: "8081"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo1234}
+      DEMO_USERNAME: ${DEMO_USERNAME:-demo}
+    # 不映射宿主机端口：只经 Nginx 网关访问
+    expose:
+      - "8081"
+
+  knowledge-service:
+    image: eclipse-temurin:17-jre
+    container_name: tanghushi-knowledge
+    command: java -jar /app/knowledge.jar
+    volumes:
+      - ./tanghushi-knowledge/target/tanghushi-knowledge-1.0.0.jar:/app/knowledge.jar:ro
+    environment:
+      SERVER_PORT: "8080"
+      QA_RETRIEVAL_MODE: es
+      ES_URL: http://elasticsearch:9200
+      EMBEDDING_MODE: auto
+    expose:
+      - "8080"
+    depends_on:
+      - elasticsearch
+
+  qa-service:
+    image: eclipse-temurin:17-jre
+    container_name: tanghushi-qa
+    command: java -jar /app/qa.jar
+    volumes:
+      - ./tanghushi-qa/target/tanghushi-qa-1.0.0.jar:/app/qa.jar:ro
+    environment:
+      SERVER_PORT: "8080"
+      # 与 auth-service 必须一致，否则 qa 本地校验 JWT 会失败
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
+      KNOWLEDGE_MODE: remote
+      KNOWLEDGE_URL: http://knowledge-service:8080
+    expose:
+      - "8080"
+    depends_on:
+      - knowledge-service
+      - auth-service

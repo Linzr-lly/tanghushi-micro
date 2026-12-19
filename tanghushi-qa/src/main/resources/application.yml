@@ -1,0 +1,75 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: tanghushi-qa
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:}
+      chat:
+        model: qwen-plus
+        temperature: 0.2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+  health:
+    redis:
+      enabled: false
+    rabbit:
+      enabled: false
+
+tangnurse:
+  security:
+    jwt:
+      ttl-minutes: ${JWT_TTL_MINUTES:120}
+  ai:
+    qa:
+      knowledge:
+        mode: ${KNOWLEDGE_MODE:remote}          # remote | local（local 供无 knowledge-service 的本地冒烟）
+        url: ${KNOWLEDGE_URL:http://localhost:8083}
+      rewrite:
+        enabled: ${QA_REWRITE_ENABLED:true}
+        timeout-ms: 2500
+        max-keywords: 5
+      confidence:
+        threshold: 0.45
+        lexical-weight: 0.50
+        semantic-weight: 0.25
+        mean-weight: 0.25
+        strong-grounding-threshold: 0.75
+        strong-grounding-lexical-coverage: 0.60
+      retrieval:
+        mode: memory            # 本地降级检索配置（remote 模式下不使用）
+        top-k: 8
+        rrf-k: 60
+      rerank:
+        enabled: false
+        model: gte-rerank-v2
+        top-n: 8
+        timeout-ms: 2500
+      context:
+        mode: memory
+        ttl-minutes: 30
+        max-turns: 3
+      cache:
+        mode: memory
+        freq-threshold: 2
+        ttl-minutes: 120
+      feedback:
+        mode: memory
+      answer:
+        mode: auto
+      rabbit:
+        exchange: qa.exchange
+        routing-key-prefix: qa.feedback.

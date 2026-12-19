@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: tanghushi-auth
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+tangnurse:
+  security:
+    jwt:
+      ttl-minutes: ${JWT_TTL_MINUTES:120}
+    demo:
+      username: ${DEMO_USERNAME:demo}
+      bootstrap: ${DEMO_BOOTSTRAP:true}

@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: tanghushi-knowledge
+  ai:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+tangnurse:
+  security:
+    # 内网检索服务，不对外暴露，无需 JWT 校验链（auth/qa 用默认值 true）
+    enabled: false
+  ai:
+    qa:
+      retrieval:
+        mode: ${QA_RETRIEVAL_MODE:es}   # es | memory（memory 供无 ES 的本地冒烟）
+        top-k: 8
+        rrf-k: 60
+      rerank:
+        enabled: ${QA_RERANK_ENABLED:false}
+        model: gte-rerank-v2
+        top-n: 8
+        timeout-ms: 2500
+      es:
+        url: ${ES_URL:http://localhost:9200}
+        index: ${ES_INDEX:slow_disease_kb}
+        username: ${ES_USERNAME:}
+        password: ${ES_PASSWORD:}
+        timeout-ms: ${ES_TIMEOUT_MS:3000}
+        bootstrap: ${ES_BOOTSTRAP:true}
+        mapping: ${ES_MAPPING:es/slow_disease_kb-mapping-standard.json}
+        knn-k: ${ES_KNN_K:20}
+        num-candidates: ${ES_NUM_CANDIDATES:100}
+        candidate-multiplier: 3
+        vector-weight: 0.50
+        min-score: 0.25
+        score-floor-ratio: 0.55
+        embedding:
+          mode: ${EMBEDDING_MODE:auto}
+          model: text-embedding-v4
+          dimension: 1024
+          timeout-ms: 4000

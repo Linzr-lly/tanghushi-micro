@@ -1,0 +1,17 @@
+# 构建产物与依赖
+target/
+*.jar
+*.class
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 日志与本地配置
+*.log
+.env
+.env.local
+.env.*.local
