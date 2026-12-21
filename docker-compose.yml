@@ -1,9 +1,10 @@
-# C-4b 微服务编排（Nacos + OpenFeign + Spring Cloud Gateway）
+# C-4c 微服务编排（Nacos + OpenFeign + Spring Cloud Gateway + Config + MQ 反馈）
 # 前置：先 mvn package -DskipTests 生成五个 jar
 # 网关二选一（互斥 profile，避免抢 8080）：
 #   Gateway（默认推荐）：docker compose --profile gateway up -d
 #   Nginx（回退路线 B）  ：docker compose --profile nginx up -d
-# 统一入口：http://localhost:8080；Nacos 控制台：http://localhost:9080
+# 可选：RabbitMQ（反馈消费端）：docker compose --profile gateway --profile rabbitmq up -d
+# 统一入口：http://localhost:8080；Nacos 控制台：http://localhost:9080；MQ 控制台：http://localhost:15672
 # 开发示例关闭 Nacos 鉴权以简化首次启动；生产必须设 NACOS_AUTH_ENABLE=true 并覆盖 TOKEN/账号。
 services:
   nacos:
@@ -122,12 +123,27 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_DISCOVERY_ENABLED: "true"
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
+      # C-4c：默认不加载 Nacos Config；需要热更新时设 SPRING_PROFILES_ACTIVE=dev,nacos
+      SPRING_PROFILES_ACTIVE: ${QA_SPRING_PROFILES:dev}
+      # C-4c：反馈消费端默认关闭；开启需同时 --profile rabbitmq 并设 feedback.mode=rabbitmq
+      FEEDBACK_CONSUMER_ENABLED: ${FEEDBACK_CONSUMER_ENABLED:false}
+      SPRING_RABBITMQ_HOSTS: ${SPRING_RABBITMQ_HOSTS:rabbitmq:5672}
+      QA_FEEDBACK_MODE: ${QA_FEEDBACK_MODE:memory}
     expose:
       - "8080"
     depends_on:
       - nacos
       - knowledge-service
       - auth-service
+
+  # C-4c：可选 RabbitMQ（仅 --profile rabbitmq 时启动）
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: tanghushi-rabbitmq
+    profiles: ["rabbitmq"]
+    ports:
+      - "5672:5672"
+      - "15672:15672"
 
   meal-service:
     image: eclipse-temurin:17-jre

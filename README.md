@@ -1,4 +1,4 @@
-# 糖护士 · 微服务拆分工程（C-1 → C-4b）
+# 糖护士 · 微服务拆分工程（C-1 → C-4c）
 
 个人独立开发项目。本仓库是微服务端，单体基线（Spring Boot 单体 + 前端）在兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
 
@@ -6,7 +6,8 @@
 - **C-2**：拆 `auth-service` + Nginx 网关，统一入口与鉴权
 - **C-3**：新建 `meal-service`，餐食数据从 localStorage 迁到后端
 - **C-4a**：Nacos 注册发现 + OpenFeign 替换 `RestClient`，保留 `rest` 双栈回退
-- **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退（当前阶段）
+- **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退
+- **C-4c**：Nacos Config 配置热更新（`@RefreshScope` + `optional:` import）+ RabbitMQ 反馈异步消费端（幂等落库）（当前阶段）
 
 > 免责声明：本项目为个人独立开发的技术实践，知识内容仅作学习参考，不构成医疗建议；不作任何诊疗、用药或健康决策依据。
 
@@ -34,7 +35,7 @@
 ## 构建与测试
 
 ```bash
-mvn test                      # 101 个测试（auth 7 + knowledge 19 + qa 67 + meal 5 + gateway 3）
+mvn test                      # 108 个测试（auth 7 + knowledge 19 + qa 74 + meal 5 + gateway 3）
 mvn package -DskipTests
 ```
 
@@ -198,4 +199,41 @@ curl -s http://127.0.0.1:18080/actuator/gateway/routes
 # 3 条：auth-service / qa-service / meal-service，uri=lb://xxx
 ```
 
-**尚未做（C-4c）**：配置中心热更新（Nacos Config）、RabbitMQ 反馈消费端。
+## C-4c：配置热更新 + 反馈消费端
+
+**Nacos Config（默认关闭，可插拔）**
+
+- `qa` 引入 `spring-cloud-starter-alibaba-nacos-config`；主 `application.yml` 设 `spring.cloud.nacos.config.import-check.enabled=false`，保证无 Nacos 时 101 基础测试零影响
+- 仅 `nacos` profile（`application-nacos.yml`）用 `spring.config.import=optional:nacos:...` 加载 `tanghushi-common.yaml` + `qa-service-{profile}.yaml`；`optional:` 保证配置中心不可达不阻断启动
+- `@RefreshScope` 的 `DynamicQaProperties`（置信度阈值、引用强校验开关）随 `POST /actuator/refresh` 热更新；敏感值（`JWT_SECRET` / `DASHSCOPE_API_KEY`）仍走环境变量，不进 Nacos 明文
+- 启动方式：`SPRING_PROFILES_ACTIVE=dev,nacos java -jar ...`（需先有 Nacos）
+
+```bash
+# 修改 Nacos 配置后，无需重启：
+curl -X POST http://localhost:8082/actuator/refresh    # 直连 qa
+# 或经网关：curl -X POST http://localhost:8080/api/v1/ai/qa/actuator/refresh（需网关放行该路径）
+```
+
+**RabbitMQ 反馈消费端（默认关闭，可插拔）**
+
+- 发布端沿用 C-1 的 `RabbitFeedbackPublisher`（`feedback.mode=rabbitmq`），topic 交换机 `qa.exchange` / 路由键 `qa.feedback.{userId}`
+- 新增消费端 `FeedbackConsumer`：`@RabbitListener` 监听 `qa.feedback.stat.queue`（`qa.feedback.#`），解析 JSON → `FeedbackEvent` → 幂等落 `tb_feedback_stat`
+- 幂等键 `(message_id, user_id)`：唯一索引 + `INSERT ... WHERE NOT EXISTS`，H2/MySQL 兼容；重复投递不产生重复记录
+- `feedback.consumer-enabled=${FEEDBACK_CONSUMER_ENABLED:false}` 默认关闭；发布与消费独立开关，便于把统计端单独部署
+- 拓扑声明与消费者均 `@ConditionalOnProperty`，关闭时连队列都不声明，不连 RabbitMQ 也能启动
+
+```bash
+# 同时开启发布 + 消费（需 RabbitMQ）：
+FEEDBACK_CONSUMER_ENABLED=true \
+  -Dspring...feedback.mode=rabbitmq \
+  java -jar tanghushi-qa/target/tanghushi-qa-1.0.0.jar
+# 验证：管理后台 http://localhost:15672 看 qa.exchange 消息轨迹；重复投递同一 messageId+userId，tb_feedback_stat 仍只有一条
+```
+
+**C-4c 踩坑记录**
+
+- SCA 2025.1.0.0 的 config 模块改名为 `spring-alibaba-nacos-config`（starter 仍是 `spring-cloud-starter-alibaba-nacos-config`），旧的 `spring-cloud-alibaba-nacos-config` 坐标不存在
+- Spring Cloud Commons 5.x 的 `ConfigDataMissingEnvironmentPostProcessor` 强制要求 `spring.config.import`；引了 nacos-config starter 却不配 import 会直接启动失败 → 必须设 `spring.cloud.nacos.config.import-check.enabled=false`
+- `RefreshScope` 5.x 的 `refresh(String)` 对 `@ConfigurationProperties` bean 的 `scopedTarget` 名不命中；测试改用 `contextRefresher.refresh()` / `refreshAll()` 验证链路
+
+**尚未做**：C-4 全部完成（B0 / C-4a / C-4b / C-4c）。真实 Nacos 注册、配置热更新、RabbitMQ e2e 需在有 Docker 的 Linux 虚拟机实机验证。

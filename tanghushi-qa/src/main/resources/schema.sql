@@ -37,3 +37,16 @@ CREATE TABLE IF NOT EXISTS tb_qa_hit (
 
 CREATE INDEX IF NOT EXISTS idx_msg_session ON tb_consult_message(session_id);
 CREATE INDEX IF NOT EXISTS idx_hit_message ON tb_qa_hit(message_id);
+
+-- C-4c：反馈统计（MQ 消费端幂等落库）
+CREATE TABLE IF NOT EXISTS tb_feedback_stat (
+    id BIGINT NOT NULL PRIMARY KEY,
+    message_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    score INT NOT NULL,
+    comment VARCHAR(512),
+    event_time BIGINT NOT NULL,
+    create_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_feedback_msg_user UNIQUE (message_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_user ON tb_feedback_stat(user_id);

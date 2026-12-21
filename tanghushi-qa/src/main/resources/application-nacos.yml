@@ -1,0 +1,18 @@
+# C-4c：Nacos Config 配置热更新（仅 nacos profile 激活时生效）
+# 默认 dev/test 不激活此 profile，故无 Nacos 也能启动，现有测试零影响。
+# 敏感值（JWT_SECRET / DASHSCOPE_API_KEY）仍在环境变量中，不进 Nacos 明文。
+spring:
+  config:
+    import:
+      - optional:nacos:tanghushi-common.yaml
+      - optional:nacos:qa-service-${spring.profiles.active:dev}.yaml
+  cloud:
+    nacos:
+      config:
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        # 配置不可达不阻断启动，已由 optional: 前缀兜底
+        fail-fast: false
+        refresh-enabled: true
+        import-check:
+          enabled: false

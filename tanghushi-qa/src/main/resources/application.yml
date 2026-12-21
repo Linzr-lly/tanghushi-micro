@@ -13,6 +13,11 @@ spring:
       server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
       username: ${NACOS_USERNAME:}
       password: ${NACOS_PASSWORD:}
+      # C-4c：关闭 import 强制检查；default test/dev 无 Nacos 也能启动。
+      # 真正加载配置由 application-nacos.yml（nacos profile）用 optional: import 完成。
+      config:
+        import-check:
+          enabled: false
       discovery:
         enabled: ${NACOS_DISCOVERY_ENABLED:false}
         namespace: ${NACOS_NAMESPACE:public}
@@ -35,7 +40,8 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # C-4c：暴露 refresh 端点用于 Nacos 配置热更新（POST /actuator/refresh）
+        include: health,info,refresh
   endpoint:
     health:
       show-details: when-authorized
@@ -84,7 +90,9 @@ tangnurse:
         freq-threshold: 2
         ttl-minutes: 120
       feedback:
-        mode: memory
+        mode: ${QA_FEEDBACK_MODE:memory}
+        # C-4c：消费端默认关闭；开启后 @RabbitListener 幂等落 tb_feedback_stat
+        consumer-enabled: ${FEEDBACK_CONSUMER_ENABLED:false}
       answer:
         mode: auto
       rabbit:
