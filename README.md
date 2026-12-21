@@ -1,40 +1,44 @@
-# 糖护士 · 微服务拆分工程（路线 B，C-1 → C-3）
+# 糖护士 · 微服务拆分工程（C-1 → C-4b）
 
 个人独立开发项目。本仓库是微服务端，单体基线（Spring Boot 单体 + 前端）在兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
 
 - **C-1**：抽 `common` + 拆 `knowledge-service`，跨服务检索 + 超时降级
 - **C-2**：拆 `auth-service` + Nginx 网关，统一入口与鉴权
-- **C-3**：新建 `meal-service`，餐食数据从 localStorage 迁到后端（当前阶段）
+- **C-3**：新建 `meal-service`，餐食数据从 localStorage 迁到后端
+- **C-4a**：Nacos 注册发现 + OpenFeign 替换 `RestClient`，保留 `rest` 双栈回退
+- **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退（当前阶段）
 
 > 免责声明：本项目为个人独立开发的技术实践，知识内容仅作学习参考，不构成医疗建议；不作任何诊疗、用药或健康决策依据。
 
 ## 模块
 
-| 模块 | 端口 | 对外 | 职责 |
-|---|---|---|---|
-| `tanghushi-common` | — | — | 共享契约：DTO / 异常 / 模型 / `KnowledgeRetriever` / `RrfFusion` / **JWT 校验链** / CORS |
-| `tanghushi-auth` | 8081 | 仅经网关 | 认证：独占 `tb_app_user`、BCrypt 校验、JWT 签发、`/me` |
-| `tanghushi-knowledge` | 8083 | 仅经内网 | ES 混合检索（BM25 + kNN + RRF）、embedding、索引灌库；`POST /internal/v1/retrieve` |
-| `tanghushi-qa` | 8082 | 仅经网关 | 闸门编排、回答生成、SSE、会话/反馈；检索走 `RemoteKnowledgeRetriever` |
-| `tanghushi-meal` | 8084 | 仅经网关 | 菜谱目录 + 用户维度的计划/采购/库存整存整取；首次访问播种 |
-| Nginx | 8080 | ✅ | 唯一入口：`/api/v1/auth/**` → auth，`/api/v1/ai/qa/**` → qa，`/api/v1/meal/**` → meal |
+| 模块 | 端口 | Nacos 服务名 | 对外 | 职责 |
+|---|---|---|---|---|
+| `tanghushi-common` | — | — | — | 共享契约：DTO / 异常 / 模型 / `KnowledgeRetriever` / `RrfFusion` / **JWT 校验链** / CORS |
+| `tanghushi-auth` | 8081 | `auth-service` | 仅经网关 | 认证：独占 `tb_app_user`、BCrypt 校验、JWT 签发、`/me` |
+| `tanghushi-knowledge` | 8083 | `knowledge-service` | 仅经内网 | ES 混合检索（BM25 + kNN + RRF）、embedding、索引灌库；`POST /internal/v1/retrieve` |
+| `tanghushi-qa` | 8082 | `qa-service` | 仅经网关 | 闸门编排、回答生成、SSE、会话/反馈；检索走 `RemoteKnowledgeRetriever` |
+| `tanghushi-meal` | 8084 | `meal-service` | 仅经网关 | 菜谱目录 + 用户维度的计划/采购/库存整存整取；首次访问播种 |
+| `tanghushi-gateway` | 8080 | `gateway-service` | ✅ | C-4b 默认网关：Spring Cloud Gateway 5.x，`lb://` 服务名路由，SSE 300s |
+| Nacos | 8848 / 9848 / 9080 | — | 控制台 | 注册中心；dev 用 standalone，`NACOS_DISCOVERY_ENABLED=false` 时可不开 |
+| Nginx（备选） | 8080 | — | 回退 | `docker compose --profile nginx` 启用，静态 upstream 路由；与 Gateway 互斥 |
 
 ## 鉴权模型（B2-1）
 
-**Nginx 开源版没有内置 JWT 校验**，所以这里网关只做路由，JWT 由各服务本地用**共享密钥 `JWT_SECRET`** 校验；auth / qa / meal 必须配同一个值。knowledge 是内网检索服务，`tangnurse.security.enabled=false` 关掉安全链，不对外暴露。
+**网关不验 JWT**（Nginx 开源版没有内置校验；Gateway 这版也刻意不加 JWT filter，保持行为一致），JWT 由各服务本地用**共享密钥 `JWT_SECRET`** 校验；auth / qa / meal 必须配同一个值。knowledge 是内网检索服务，`tangnurse.security.enabled=false` 关掉安全链，不对外暴露。
 
 - 登录在 auth（`:8081`），签发 HS256 token；qa 用同一密钥本地验签，无需回调 auth
 - 用户身份来自令牌 `uid`，前端自报 `X-User-Id` 一律不信任 → 跨用户读会话 403
-- Nginx 只 `proxy_pass`，CORS 预检透传给下游 Spring Security 的 `CorsFilter` 处理
+- 网关只做路由转发（Gateway 的 `lb://` / Nginx 的 `proxy_pass`），CORS 预检透传给下游 Spring Security 的 `CorsFilter` 处理
 
 ## 构建与测试
 
 ```bash
-mvn test                      # 95 个测试（auth 7 + knowledge 19 + qa 64 + meal 5）
+mvn test                      # 101 个测试（auth 7 + knowledge 19 + qa 67 + meal 5 + gateway 3）
 mvn package -DskipTests
 ```
 
-产出四个可执行 jar：`tanghushi-auth-1.0.0.jar`(34M) / `tanghushi-knowledge-1.0.0.jar`(27M) / `tanghushi-qa-1.0.0.jar`(76M) / `tanghushi-meal-1.0.0.jar`(34M)。
+产出五个可执行 jar：`tanghushi-auth-1.0.0.jar`(53M) / `tanghushi-knowledge-1.0.0.jar`(46M) / `tanghushi-qa-1.0.0.jar`(107M) / `tanghushi-meal-1.0.0.jar`(53M) / `tanghushi-gateway-1.0.0.jar`(70M)。C-4a 引入 Nacos client / OpenFeign / LoadBalancer、C-4b 引入 Gateway + Reactor Netty 后体积增大属正常。
 
 ## 本地启动（无 ES / 无 Docker，内存检索）
 
@@ -95,9 +99,15 @@ curl -s -X PUT http://127.0.0.1:8084/api/v1/meal/plan -H "Authorization: Bearer 
 
 ```bash
 mvn package -DskipTests
-docker compose up -d
-# 唯一入口 http://localhost:8080；ES: 9200；auth/qa/knowledge/meal 不映射宿主机端口
+# 默认网关 = Spring Cloud Gateway（C-4b）
+docker compose --profile gateway up -d
+# 回退网关 = Nginx（路线 B）：先 down 再起，两者互斥都占 8080
+# docker compose --profile nginx up -d
+# 唯一入口 http://localhost:8080；ES: 9200；Nacos: 8848/9848/控制台 9080
+# auth/qa/knowledge/meal 不映射宿主机端口
 curl -s http://localhost:8080/health
+# Gateway 专属：查看已加载的 3 条路由
+curl -s http://localhost:8080/actuator/gateway/routes
 curl -s -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
   -d '{"username":"demo","password":"demo1234"}'
 ```
@@ -106,6 +116,86 @@ jar 通过卷挂载进容器，改代码后重新 `mvn package` 再 `docker comp
 
 前端在兄弟仓库 `tanghushi` 的 `tangnurse/`：已新增 `src/api/meal.ts`，登录态下首屏从 `/api/v1/meal/state` 拉全量，写操作同步 PUT，失败/未登录保留 localStorage（离线可用）。微服务模式把 `VITE_QA_API_BASE` 配成 `http://localhost:8080`（本仓库网关）；单体基线模式改回 `http://localhost:8081`（无 meal 接口，自动降级本地）。
 
-## 与 C-4 的关系
+## C-4a：Nacos 注册 + OpenFeign 检索
 
-C-1/C-2/C-3 只用 `RestClient` 直连（`KNOWLEDGE_URL`），**不引入 Nacos/Feign**。C-4 会把 `RemoteKnowledgeRetriever` 的实现换成 OpenFeign 客户端，服务端契约 `/internal/v1/retrieve` 与 DTO 不变，`QaGuardService` / `QaService` 无需改动；网关从 Nginx 换成 Spring Cloud Gateway 时，路由与 SSE 超时参数需平移。
+**双栈开关**：`KNOWLEDGE_CLIENT_MODE=rest|feign`。
+
+- `rest`（默认，路线 B 基线）：`RestKnowledgeTransport` 用 `RestClient` 直连 `KNOWLEDGE_URL`，不依赖 Nacos。
+- `feign`（C-4a）：`FeignKnowledgeTransport` 调 `KnowledgeRetrieverClient`，通过 `knowledge-service` 服务名由 Nacos 解析；connect=2s / read=3s。
+- 两种模式共用 `RemoteKnowledgeRetriever` 与同一个 `POST /internal/v1/retrieve` 契约，`QaGuardService` / `QaService` / `RetrievedChunk` 零改动；失败都走本地内存检索 fallback。
+- Feign 失败时 `KnowledgeFallbackFactory` 打 warn 日志并委托本地检索，不是 500。
+- OpenFeign 5 不再传递 loadbalancer，qa 显式依赖 `spring-cloud-starter-loadbalancer`。
+
+**Nacos 配置**（四个服务共用，`application.yml` 均有默认值）：
+
+| 环境变量 | 默认 | 说明 |
+|---|---|---|
+| `NACOS_SERVER_ADDR` | `127.0.0.1:8848` | compose 内为 `nacos:8848` |
+| `NACOS_DISCOVERY_ENABLED` | `false` | 本地直连不注册；compose 内为 `true` |
+| `NACOS_NAMESPACE` | `public` | 自定义命名空间需先在控制台创建 |
+| `NACOS_GROUP` | `DEFAULT_GROUP` | 分组 |
+| `NACOS_USERNAME` / `NACOS_PASSWORD` | 空 | 生产开启鉴权时填业务账号 |
+
+**compose 实机验证**（本机需有 Docker）：
+
+```bash
+mvn package -DskipTests
+docker compose up -d
+# Nacos 控制台 http://localhost:9080 ，应看到 4 个实例：
+# auth-service / qa-service / knowledge-service / meal-service
+curl -s 'http://localhost:8848/nacos/v3/client/ns/instance/list?serviceName=knowledge-service'
+
+# 经网关登录并问答，qa 日志应出现“知识检索走远程服务 Feign: knowledge-service”
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d '{"username":"demo","password":"demo1234"}' | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+curl -s -X POST http://localhost:8080/api/v1/ai/qa/ask -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"question":"早上血糖高能吃粥吗"}'
+
+# 回退验证：把 qa-service 的 KNOWLEDGE_CLIENT_MODE 改成 rest 后 restart，问答仍正常
+```
+
+**B0 兼容门禁已通过**：独立探测工程 `compatibility-probe/`（`mvn -f compatibility-probe/pom.xml test`，4/4 绿）验证了 Boot 4.1.3 + Cloud 2025.1.6 + SCA 2025.1.0.0 + Nacos client 3.1.1 + Spring AI Alibaba 2.0.3.0 可共存。官方矩阵与实测差异见 [C-4 兼容矩阵验证报告](docs/C-4_兼容矩阵验证报告.md)。
+
+## C-4b：Spring Cloud Gateway 替换 Nginx
+
+**新增 `tanghushi-gateway` 模块**（Boot 4.1.3 + Cloud Gateway 5.0.6 WebFlux），作为默认网关；Nginx 保留为 `nginx` profile 一键回退。
+
+- **路由**：`lb://auth-service` / `lb://qa-service` / `lb://meal-service`，服务名由 Nacos 解析；`Path=/api/v1/{auth,ai/qa,meal}/**` 与 Nginx 的 3 条 location 一一对应。
+- **保留前缀**：下游 controller 自带 `/api/v1/**`，网关**不加 StripPrefix**（3 条路由 filters 为空），契约零改动。
+- **SSE 关键**：`spring.cloud.gateway.server.webflux.httpclient.response-timeout=300s`（对齐 Nginx 的 `proxy_read_timeout 300s`）。WebFlux 天然流式，无需 `proxy_buffering off`。
+- **网关不验 JWT**：与 C-2 行为一致，鉴权仍在 auth/qa/meal 本地用 `JWT_SECRET` 校验。
+- **自检端点**：`GET /health` 返回 `{"status":"UP","gateway":"spring-cloud-gateway"}`，验证脚本零改动；`/actuator/gateway/routes` 列出已加载路由（需 `management.endpoint.gateway.access: read-only`）。
+
+**Gateway 5.x 与旧版配置差异（踩坑点）**：
+
+| 项 | 旧版（3.x/4.x） | Gateway 5.x（本项目） |
+|---|---|---|
+| starter | `spring-cloud-starter-gateway` | `spring-cloud-starter-gateway-server-webflux` |
+| 配置前缀 | `spring.cloud.gateway.*` | `spring.cloud.gateway.server.webflux.*` |
+| WebFlux | starter 自带 | 需显式引 `spring-boot-starter-webflux` |
+| LoadBalancer | starter 传递 | 需显式引 `spring-cloud-starter-loadbalancer` |
+| actuator endpoint | 默认开 | `defaultAccess=NONE`，需 `management.endpoint.gateway.access: read-only` |
+| 测试客户端注入 | `@AutoConfigureWebTestClient` | Boot 4 移除，用 `WebTestClient.bindToServer()` |
+
+**网关切换（互斥，都占 8080）**：
+
+```bash
+# 默认：Gateway
+docker compose --profile gateway up -d
+# 回退：先停再起 Nginx
+docker compose --profile gateway down
+docker compose --profile nginx up -d
+```
+
+**验证（本机无 Docker 时，直接跑 jar）**：
+
+```bash
+SERVER_PORT=18080 NACOS_DISCOVERY_ENABLED=false \
+  java -jar tanghushi-gateway/target/tanghushi-gateway-1.0.0.jar
+curl -s http://127.0.0.1:18080/health
+# {"status":"UP","gateway":"spring-cloud-gateway"}
+curl -s http://127.0.0.1:18080/actuator/gateway/routes
+# 3 条：auth-service / qa-service / meal-service，uri=lb://xxx
+```
+
+**尚未做（C-4c）**：配置中心热更新（Nacos Config）、RabbitMQ 反馈消费端。

@@ -15,13 +15,19 @@ import com.tangnurse.ai.qa.feedback.InMemoryFeedbackPublisher;
 import com.tangnurse.ai.qa.feedback.RabbitFeedbackPublisher;
 import com.tangnurse.ai.qa.llm.LlmClient;
 import com.tangnurse.ai.qa.rerank.NoopRerankClient;
+import com.tangnurse.ai.qa.retriever.FeignKnowledgeTransport;
 import com.tangnurse.ai.qa.retriever.InMemoryKnowledgeRetriever;
+import com.tangnurse.ai.qa.retriever.KnowledgeFallbackFactory;
 import com.tangnurse.ai.qa.retriever.KnowledgeRetriever;
+import com.tangnurse.ai.qa.retriever.KnowledgeRetrieverClient;
+import com.tangnurse.ai.qa.retriever.KnowledgeTransport;
 import com.tangnurse.ai.qa.retriever.RemoteKnowledgeRetriever;
+import com.tangnurse.ai.qa.retriever.RestKnowledgeTransport;
 import com.tangnurse.ai.qa.util.SnowflakeIdGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -56,13 +62,30 @@ public class QaInfrastructureConfiguration {
 
     // ---------------- retriever ----------------
 
+    /** Feign 失败时专用的本地检索 Bean，不参与主检索注入（remote Bean 上有 @Primary）。 */
+    @Bean
+    public KnowledgeRetriever feignFallbackRetriever(QaRuntimeProperties runtime) {
+        return buildLocalRetriever(runtime);
+    }
+
+    @Bean
+    public KnowledgeFallbackFactory knowledgeFallbackFactory(
+            @Qualifier("feignFallbackRetriever") KnowledgeRetriever fallback) {
+        return new KnowledgeFallbackFactory(fallback);
+    }
+
     @Bean
     @Primary
     @ConditionalOnProperty(name = "tangnurse.ai.qa.knowledge.mode", havingValue = "remote", matchIfMissing = true)
     public KnowledgeRetriever remoteKnowledgeRetriever(
             @Value("${tangnurse.ai.qa.knowledge.url:http://localhost:8083}") String url,
+            @Value("${tangnurse.ai.qa.knowledge.client-mode:rest}") String clientMode,
+            KnowledgeRetrieverClient feignClient,
             QaRuntimeProperties runtime) {
-        return new RemoteKnowledgeRetriever(url, buildLocalRetriever(runtime));
+        KnowledgeTransport transport = "feign".equalsIgnoreCase(clientMode)
+                ? new FeignKnowledgeTransport(feignClient)
+                : new RestKnowledgeTransport(url);
+        return new RemoteKnowledgeRetriever(transport, buildLocalRetriever(runtime));
     }
 
     @Bean

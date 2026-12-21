@@ -16,7 +16,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>tanghushi-micro</name>
-    <description>糖护士 C-1 微服务拆分：common / qa / knowledge</description>
+    <description>糖护士微服务拆分：common / auth / qa / knowledge / meal（C-4a：Nacos + OpenFeign）</description>
 
     <modules>
         <module>tanghushi-common</module>
@@ -24,11 +24,15 @@
         <module>tanghushi-knowledge</module>
         <module>tanghushi-qa</module>
         <module>tanghushi-meal</module>
+        <module>tanghushi-gateway</module>
     </modules>
 
     <properties>
         <java.version>17</java.version>
         <spring-ai-alibaba.version>2.0.3.0</spring-ai-alibaba.version>
+        <!-- C-4a B0 门禁锁定：Boot 4.1.x 需 Cloud 2025.1.2+；SCA GA 2025.1.0.0 内置 nacos-client 3.1.1 -->
+        <spring-cloud.version>2025.1.6</spring-cloud.version>
+        <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
     </properties>
 
     <dependencyManagement>
@@ -42,6 +46,20 @@
                 <groupId>com.alibaba.cloud.ai</groupId>
                 <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
                 <version>${spring-ai-alibaba.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>

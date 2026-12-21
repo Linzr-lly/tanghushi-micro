@@ -3,7 +3,17 @@ server:
 
 spring:
   application:
-    name: tanghushi-knowledge
+    name: knowledge-service
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      username: ${NACOS_USERNAME:}
+      password: ${NACOS_PASSWORD:}
+      discovery:
+        enabled: ${NACOS_DISCOVERY_ENABLED:false}
+        namespace: ${NACOS_NAMESPACE:public}
+        group: ${NACOS_GROUP:DEFAULT_GROUP}
+        fail-fast: false
   ai:
     dashscope:
       api-key: ${DASHSCOPE_API_KEY:}

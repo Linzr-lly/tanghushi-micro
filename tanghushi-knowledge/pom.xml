@@ -17,6 +17,11 @@
             <groupId>com.tangnurse</groupId>
             <artifactId>tanghushi-common</artifactId>
         </dependency>
+        <!-- C-4a：作为 knowledge-service 注册到 Nacos，供 qa 通过服务名发现 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

@@ -2,6 +2,7 @@ package com.tangnurse.ai.qa;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
  * 认证服务入口：独占用户表与令牌签发。
@@ -9,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * UserDetailsServiceAutoConfiguration 由 application.yml 的 spring.autoconfigure.exclude 关闭。
  */
 @SpringBootApplication
+@EnableDiscoveryClient
 public class AuthApplication {
 
     public static void main(String[] args) {

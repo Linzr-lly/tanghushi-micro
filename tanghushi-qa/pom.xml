@@ -17,6 +17,20 @@
             <groupId>com.tangnurse</groupId>
             <artifactId>tanghushi-common</artifactId>
         </dependency>
+        <!-- C-4a：qa 注册到 Nacos，并用 OpenFeign 按服务名调用 knowledge-service -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+        <!-- OpenFeign 5 不再传递 loadbalancer；按服务名调用 knowledge-service 必需 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

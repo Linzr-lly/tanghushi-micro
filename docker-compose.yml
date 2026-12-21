@@ -1,10 +1,52 @@
-# C-2 微服务编排（路线 B：无注册中心，compose 服务名直连 + Nginx 网关）
-# 前置：先 mvn package -DskipTests 生成三个 jar
-# 统一入口：http://localhost:8080（Nginx）；下游服务不对外暴露端口，只监听 compose 内网
+# C-4b 微服务编排（Nacos + OpenFeign + Spring Cloud Gateway）
+# 前置：先 mvn package -DskipTests 生成五个 jar
+# 网关二选一（互斥 profile，避免抢 8080）：
+#   Gateway（默认推荐）：docker compose --profile gateway up -d
+#   Nginx（回退路线 B）  ：docker compose --profile nginx up -d
+# 统一入口：http://localhost:8080；Nacos 控制台：http://localhost:9080
+# 开发示例关闭 Nacos 鉴权以简化首次启动；生产必须设 NACOS_AUTH_ENABLE=true 并覆盖 TOKEN/账号。
 services:
+  nacos:
+    image: nacos/nacos-server:v3.3.1
+    container_name: tanghushi-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      # Nacos 3.x 即使关闭鉴权也要求合法 Base64 token（解码后不少于 32 字节）
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:-U0NBRC1kZW1vLXNlY3JldC1rZXktMDEyMzQ1Njc4OS0yMDI2}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-tangnurse}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:-tangnurse-dev}
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9080:8080"
+
+  # C-4b 默认网关：Spring Cloud Gateway 5.x，lb:// 服务名由 Nacos 解析
+  gateway:
+    image: eclipse-temurin:17-jre
+    container_name: tanghushi-gateway
+    profiles: ["gateway"]
+    command: java -jar /app/gateway.jar
+    volumes:
+      - ./tanghushi-gateway/target/tanghushi-gateway-1.0.0.jar:/app/gateway.jar:ro
+    environment:
+      SERVER_PORT: "8080"
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_DISCOVERY_ENABLED: "true"
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - nacos
+      - auth-service
+      - qa-service
+      - meal-service
+
+  # 路线 B 回退网关：只做路由，不验 JWT（与 Gateway 行为一致）
   nginx:
     image: nginx:1.27-alpine
-    container_name: tanghushi-gateway
+    container_name: tanghushi-gateway-nginx
+    profiles: ["nginx"]
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
     ports:
@@ -35,9 +77,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-demo1234}
       DEMO_USERNAME: ${DEMO_USERNAME:-demo}
-    # 不映射宿主机端口：只经 Nginx 网关访问
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_DISCOVERY_ENABLED: "true"
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
     expose:
       - "8081"
+    depends_on:
+      - nacos
 
   knowledge-service:
     image: eclipse-temurin:17-jre
@@ -50,9 +96,13 @@ services:
       QA_RETRIEVAL_MODE: es
       ES_URL: http://elasticsearch:9200
       EMBEDDING_MODE: auto
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_DISCOVERY_ENABLED: "true"
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
     expose:
       - "8080"
     depends_on:
+      - nacos
       - elasticsearch
 
   qa-service:
@@ -66,10 +116,16 @@ services:
       # 与 auth-service 必须一致，否则 qa 本地校验 JWT 会失败
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
       KNOWLEDGE_MODE: remote
+      # C-4a：走 OpenFeign + Nacos 服务名；异常时改成 rest 即可退回 C-1 直连
+      KNOWLEDGE_CLIENT_MODE: feign
       KNOWLEDGE_URL: http://knowledge-service:8080
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_DISCOVERY_ENABLED: "true"
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
     expose:
       - "8080"
     depends_on:
+      - nacos
       - knowledge-service
       - auth-service
 
@@ -82,5 +138,10 @@ services:
     environment:
       SERVER_PORT: "8084"
       JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_DISCOVERY_ENABLED: "true"
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
     expose:
       - "8084"
+    depends_on:
+      - nacos
