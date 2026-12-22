@@ -236,4 +236,35 @@ FEEDBACK_CONSUMER_ENABLED=true \
 - Spring Cloud Commons 5.x 的 `ConfigDataMissingEnvironmentPostProcessor` 强制要求 `spring.config.import`；引了 nacos-config starter 却不配 import 会直接启动失败 → 必须设 `spring.cloud.nacos.config.import-check.enabled=false`
 - `RefreshScope` 5.x 的 `refresh(String)` 对 `@ConfigurationProperties` bean 的 `scopedTarget` 名不命中；测试改用 `contextRefresher.refresh()` / `refreshAll()` 验证链路
 
-**尚未做**：C-4 全部完成（B0 / C-4a / C-4b / C-4c）。真实 Nacos 注册、配置热更新、RabbitMQ e2e 需在有 Docker 的 Linux 虚拟机实机验证。
+## 实机验证（Linux 虚拟机，2026-12-22）
+
+在装有 Docker / docker-compose v1 的 Linux 虚拟机上完成 C-4 全链路实机验证。`scripts/` 下 6 个脚本全部通过（探针地址默认 `127.0.0.1`，需在虚拟机本机执行）：
+
+| 脚本 | 验证内容 | 结果 |
+|---|---|---|
+| `verify-nacos-registration.sh` | 5 个服务注册到 Nacos 3.x 且有健康实例 | ✅ |
+| `verify-gateway-routes.sh` | `lb://` 路由加载 + auth/meal/qa 三条转发 | ✅ |
+| `verify-nacos-config-refresh.sh` | 发布配置 → 自动推送 / `refresh` → `DynamicQaProperties` 0.88 → 0.66 | ✅ |
+| `verify-rabbitmq-feedback.sh` | MQ 拓扑、投递消费、重复投递幂等 | ✅ |
+| `verify-feedback-e2e.sh` | Gateway SSE → `/ask` → `/feedback` → RabbitMQ → 幂等落库 | ✅ |
+| `verify-feign-fallback.sh` | 停 knowledge-service 后 OpenFeign 降级，服务仍可用 | ✅ |
+
+```bash
+docker-compose --profile gateway --profile rabbitmq up -d
+bash scripts/verify-nacos-registration.sh
+bash scripts/verify-gateway-routes.sh
+# ... 其余脚本按需执行，验证用的环境变量见脚本头部注释
+```
+
+**实机结论**：Nacos 注册 5/5；Gateway 三条 `lb://` 路由均转发到 Nacos 实例；配置热更新自动感知 0.88、`refresh` 后 0.66，无需重启；SSE 返回 36 个 delta + 1 个完整 done 对象；反馈全链路 `publish/ack` 同步增长、队列无堆积、日志命中「反馈事件重复投递已忽略」；停实例后 `answerMode=fallback`、HTTP 200，未把 500 抛给前端。qa 未配 DashScope key 时自动走抽取式降级，因此整条链路不依赖任何外部 API key。
+
+**实机踩坑（Boot 4 / Nacos 3.x / compose v1）**
+
+- Nacos 3.x 三套独立鉴权：`NACOS_AUTH_ENABLE`（Client）、`NACOS_AUTH_ADMIN_ENABLE`（Admin）、`NACOS_AUTH_CONSOLE_ENABLE`（Console）默认均为 true；只关第一个会让 console API 报 `access denied`
+- Console 独立部署、context path 为 `/`，发布配置是 `POST /v3/console/cs/config`（不带 `/nacos`）；8848 的客户端 API 在 3.X 不再兼容 v1/v2，且**不提供**配置发布接口，发布必须走 Console/Admin API
+- docker-compose v1 只认 `${VAR:-default}`，不认 `${VAR:default}`
+- Boot 4 `Access` 枚举为 `none/read-only/unrestricted`，`refresh` 是写操作必须 `unrestricted`；`Show` 枚举 `never/when-authorized/always`，`configprops` 默认脱敏成 `******`
+- bash 双引号里的 `\n` 是字面两字符，Nacos 会存成非法 YAML（snakeyaml 报 `mapping values are not allowed here`），配置内容改用单行 flow YAML
+- Boot 4 `RabbitProperties` 只有 `host/port/addresses`，没有 `hosts`；`SPRING_RABBITMQ_HOSTS` 会静默回退到 `localhost:5672`
+- `tangnurse.security.enabled=false` 不会关闭 Boot 默认 `SecurityAutoConfiguration`，会生成随机 Basic 密码把 `/internal/**` 挡成 401；改用项目 `SecurityConfiguration`（`/internal/**` permitAll）后 Feign 远程检索才真正生效
+- `QA_FEEDBACK_MODE` 是 application.yml 的占位符名，不是标准属性名；发布端开关要用 `TANGNURSE_AI_QA_FEEDBACK_MODE` 才能绑定成功

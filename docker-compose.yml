@@ -5,14 +5,17 @@
 #   Nginx（回退路线 B）  ：docker compose --profile nginx up -d
 # 可选：RabbitMQ（反馈消费端）：docker compose --profile gateway --profile rabbitmq up -d
 # 统一入口：http://localhost:8080；Nacos 控制台：http://localhost:9080；MQ 控制台：http://localhost:15672
-# 开发示例关闭 Nacos 鉴权以简化首次启动；生产必须设 NACOS_AUTH_ENABLE=true 并覆盖 TOKEN/账号。
+# 开发示例关闭 Nacos 3.x 三套独立鉴权（Client/Admin/Console）以简化验证；生产必须全部开启并覆盖 TOKEN/账号。
 services:
   nacos:
     image: nacos/nacos-server:v3.3.1
     container_name: tanghushi-nacos
     environment:
       MODE: standalone
+      # Nacos 3.x 三套鉴权开关相互独立，默认值均为 true；只关 Client 会导致 console/admin API 仍报 access denied
       NACOS_AUTH_ENABLE: "false"
+      NACOS_AUTH_ADMIN_ENABLE: "false"
+      NACOS_AUTH_CONSOLE_ENABLE: "false"
       # Nacos 3.x 即使关闭鉴权也要求合法 Base64 token（解码后不少于 32 字节）
       NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:-U0NBRC1kZW1vLXNlY3JldC1rZXktMDEyMzQ1Njc4OS0yMDI2}
       NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:-tangnurse}
@@ -97,6 +100,11 @@ services:
       QA_RETRIEVAL_MODE: es
       ES_URL: http://elasticsearch:9200
       EMBEDDING_MODE: auto
+      # 内网服务不需要 JWT 校验，但 tangnurse.security.enabled=false 会让 Boot 默认 Security 自动配置
+      # 生成随机 Basic 密码，把 /internal/v1/retrieve 也挡成 401（Feign 一直静默降级）。
+      # 改为启用项目的 SecurityConfiguration：它把 /internal/** 设为 permitAll，同时覆盖默认链。
+      TANGNURSE_SECURITY_ENABLED: "true"
+      TANGNURSE_SECURITY_JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-secret-change-me-please-32bytes}
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_DISCOVERY_ENABLED: "true"
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
@@ -124,13 +132,26 @@ services:
       NACOS_DISCOVERY_ENABLED: "true"
       NACOS_NAMESPACE: ${NACOS_NAMESPACE:-public}
       # C-4c：默认不加载 Nacos Config；需要热更新时设 SPRING_PROFILES_ACTIVE=dev,nacos
-      SPRING_PROFILES_ACTIVE: ${QA_SPRING_PROFILES:dev}
+      SPRING_PROFILES_ACTIVE: ${QA_SPRING_PROFILES:-dev}
       # C-4c：反馈消费端默认关闭；开启需同时 --profile rabbitmq 并设 feedback.mode=rabbitmq
-      FEEDBACK_CONSUMER_ENABLED: ${FEEDBACK_CONSUMER_ENABLED:false}
-      SPRING_RABBITMQ_HOSTS: ${SPRING_RABBITMQ_HOSTS:rabbitmq:5672}
-      QA_FEEDBACK_MODE: ${QA_FEEDBACK_MODE:memory}
-    expose:
-      - "8080"
+      FEEDBACK_CONSUMER_ENABLED: ${FEEDBACK_CONSUMER_ENABLED:-false}
+      # Boot 4 RabbitProperties 只有 host/port/addresses，没有 hosts；写错会静默回退到 localhost:5672
+      SPRING_RABBITMQ_HOST: ${SPRING_RABBITMQ_HOST:-rabbitmq}
+      SPRING_RABBITMQ_PORT: ${SPRING_RABBITMQ_PORT:-5672}
+      # 发布端开关：必须用标准属性名。application.yml 里的 ${QA_FEEDBACK_MODE:memory} 是占位符名，
+      # Boot 4 在占位符解析阶段不做环境变量宽松绑定，直接传 QA_FEEDBACK_MODE 会静默回退 memory
+      TANGNURSE_AI_QA_FEEDBACK_MODE: ${QA_FEEDBACK_MODE:-memory}
+      # C-4c 实机验证：暴露 actuator 端点读 @RefreshScope bean（默认收窄，不额外开放）
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:-health,info,refresh}
+      MANAGEMENT_ENDPOINT_CONFIGPROPS_ACCESS: ${MANAGEMENT_ENDPOINT_CONFIGPROPS_ACCESS:-none}
+      # Boot 4 的 Show 枚举：never(脱敏 ******) / when-authorized / always；验证 bean 值需 always
+      MANAGEMENT_ENDPOINT_CONFIGPROPS_SHOWVALUES: ${MANAGEMENT_ENDPOINT_CONFIGPROPS_SHOWVALUES:-never}
+      # Boot 4 的 Access 枚举：none / read-only / unrestricted；refresh 是写操作，必须 unrestricted
+      MANAGEMENT_ENDPOINT_REFRESH_ACCESS: ${MANAGEMENT_ENDPOINT_REFRESH_ACCESS:-none}
+      # 实机验证幂等时可临时设 debug，观察 "反馈事件重复投递已忽略"
+      LOGGING_LEVEL_COM_TANGNURSE_AI_QA_FEEDBACK: ${LOGGING_LEVEL_COM_TANGNURSE_AI_QA_FEEDBACK:-info}
+    ports:
+      - "8082:8080"
     depends_on:
       - nacos
       - knowledge-service
