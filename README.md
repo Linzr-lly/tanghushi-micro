@@ -1,4 +1,4 @@
-# 糖护士 · 微服务拆分工程（C-1 → C-4c）
+# 糖护士 · 微服务拆分工程（C-1 → C-5）
 
 个人独立开发项目。本仓库是微服务端，单体基线（Spring Boot 单体 + 前端）在兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
 
@@ -7,7 +7,8 @@
 - **C-3**：新建 `meal-service`，餐食数据从 localStorage 迁到后端
 - **C-4a**：Nacos 注册发现 + OpenFeign 替换 `RestClient`，保留 `rest` 双栈回退
 - **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退
-- **C-4c**：Nacos Config 配置热更新（`@RefreshScope` + `optional:` import）+ RabbitMQ 反馈异步消费端（幂等落库）（当前阶段）
+- **C-4c**：Nacos Config 配置热更新（`@RefreshScope` + `optional:` import）+ RabbitMQ 反馈异步消费端（幂等落库）
+- **C-5**：可观测性与稳定性加固——全链路 TraceId 贯穿、actuator metrics、优雅停机（当前阶段）
 
 > 免责声明：本项目为个人独立开发的技术实践，知识内容仅作学习参考，不构成医疗建议；不作任何诊疗、用药或健康决策依据。
 
@@ -35,7 +36,7 @@
 ## 构建与测试
 
 ```bash
-mvn test                      # 108 个测试（auth 7 + knowledge 19 + qa 74 + meal 5 + gateway 3）
+mvn test                      # 116 个测试（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 6）
 mvn package -DskipTests
 ```
 
@@ -268,3 +269,29 @@ bash scripts/verify-gateway-routes.sh
 - Boot 4 `RabbitProperties` 只有 `host/port/addresses`，没有 `hosts`；`SPRING_RABBITMQ_HOSTS` 会静默回退到 `localhost:5672`
 - `tangnurse.security.enabled=false` 不会关闭 Boot 默认 `SecurityAutoConfiguration`，会生成随机 Basic 密码把 `/internal/**` 挡成 401；改用项目 `SecurityConfiguration`（`/internal/**` permitAll）后 Feign 远程检索才真正生效
 - `QA_FEEDBACK_MODE` 是 application.yml 的占位符名，不是标准属性名；发布端开关要用 `TANGNURSE_AI_QA_FEEDBACK_MODE` 才能绑定成功
+
+## C-5：可观测性与稳定性加固
+
+**全链路 TraceId（轻量 header 方案，不引 Tracing 中间件）**
+
+- Gateway 全局过滤器 `TraceIdGlobalFilter`（`Ordered.HIGHEST_PRECEDENCE`）：请求无 `X-Trace-Id` 则生成 32 位无横线 UUID，有则原样透传；同时写入下游请求头与响应头，调用方可拿同一 ID 检索日志。
+- 下游 Servlet 服务在 common 模块共享 `TraceIdFilter`：读取 `X-Trace-Id`（无则自建）写入 SLF4J MDC，`finally` 清理避免线程池串号；日志 pattern 配 `level: "%5p [traceId=%X{traceId:-}]"`。
+- qa 侧 `TraceIdFeignInterceptor` 把 MDC 中的 traceId 写回 Feign 请求头，使 `qa → knowledge-service` 的远程检索共享同一 ID。
+- WebFlux 网关不写 MDC（Reactor 上下文切换易丢），MDC 只落在 Servlet 服务；`tangnurse.observability.trace-enabled=false` 可一键关闭整条链。
+- 链路：`调用方 → Gateway 生成/透传 → qa MDC → Feign 头 → knowledge MDC`，四个服务的日志用同一 traceId 串起。
+
+**指标与健康检查**
+
+- 各服务 actuator exposure 加 `metrics`（`GET /actuator/metrics`、`/actuator/metrics/{name}`），Gateway 另保留 `gateway` 端点。
+
+**稳定性：优雅停机**
+
+- 所有服务 `server.shutdown=graceful` + `spring.lifecycle.timeout-per-shutdown-phase=${SHUTDOWN_TIMEOUT:30s}`；停止时先摘流量、等在途请求（含 SSE 长流）排空再关容器，配合 RabbitMQ 消费端避免「处理到一半被 kill」。
+
+```bash
+# 实机验证（Linux 虚拟机，服务栈按 C-4 起好后）
+bash scripts/verify-trace-and-metrics.sh
+# 覆盖：Gateway 生成 32 位 traceId / 调用方 header 透传 / qa 收到同一 ID / metrics 端点 / 日志 pattern
+```
+
+**测试**：`mvn test` 116/116（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 6）。

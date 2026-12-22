@@ -1,7 +1,11 @@
 server:
   port: ${SERVER_PORT:8083}
+  # C-5 稳定性：优雅停机
+  shutdown: graceful
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
   application:
     name: knowledge-service
   cloud:
@@ -22,10 +26,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
   endpoint:
     health:
       show-details: when-authorized
+
+# C-5 可观测：日志注入 traceId
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"
 
 tangnurse:
   security:

@@ -1,7 +1,11 @@
 server:
   port: ${SERVER_PORT:8082}
+  # C-5 稳定性：优雅停机，等待在途请求（含 SSE 长流）排空后再关闭
+  shutdown: graceful
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
   application:
     name: qa-service
   profiles:
@@ -40,8 +44,8 @@ management:
   endpoints:
     web:
       exposure:
-        # C-4c：暴露 refresh 端点用于 Nacos 配置热更新（POST /actuator/refresh）
-        include: health,info,refresh
+        # C-4c：refresh 用于 Nacos 配置热更新；C-5：metrics 用于可观测性
+        include: health,info,refresh,metrics
   endpoint:
     health:
       show-details: when-authorized
@@ -98,3 +102,8 @@ tangnurse:
       rabbit:
         exchange: qa.exchange
         routing-key-prefix: qa.feedback.
+
+# C-5 可观测：日志注入 traceId，Gateway → qa → knowledge 可用同一 ID 检索
+logging:
+  pattern:
+    level: "%5p [traceId=%X{traceId:-}]"
