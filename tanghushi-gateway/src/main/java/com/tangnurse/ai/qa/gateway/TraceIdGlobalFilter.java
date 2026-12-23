@@ -1,12 +1,12 @@
 package com.tangnurse.ai.qa.gateway;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.cloud.gateway.filter.GatewayFilterChain;
-import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -14,17 +14,20 @@ import java.util.UUID;
 /**
  * C-5 网关入口 traceId：请求无 X-Trace-Id 则生成，有则原样透传。
  *
- * <p>WebFlux 无 Servlet Filter / 线程绑定 MDC，网关层只做 header 注入与响应回写，
- * MDC 由下游 Servlet 服务的 TraceIdFilter 负责，避免 Reactor 上下文切换导致 traceId 丢失。
+ * <p>用 WebFlux {@link WebFilter} 而非 Gateway {@code GlobalFilter}：
+ * GlobalFilter 只在匹配到 lb:// 路由的请求上执行，网关自身的 /health、
+ * /actuator/** 等本地端点会漏掉 traceId；WebFilter 覆盖全部入口请求，
+ * 同时仍把 traceId 注入下游请求头，由下游 Servlet 服务的 TraceIdFilter 写入 MDC。
+ * WebFlux 不写 MDC（Reactor 上下文切换易丢），MDC 只落在 Servlet 服务。
  */
 @Component
 @ConditionalOnProperty(name = "tangnurse.observability.trace-enabled", havingValue = "true", matchIfMissing = true)
-public class TraceIdGlobalFilter implements GlobalFilter, Ordered {
+public class TraceIdGlobalFilter implements WebFilter, Ordered {
 
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
 
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
         String traceId = exchange.getRequest().getHeaders().getFirst(TRACE_ID_HEADER);
         if (traceId == null || traceId.isBlank()) {
             traceId = UUID.randomUUID().toString().replace("-", "");

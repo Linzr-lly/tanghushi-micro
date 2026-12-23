@@ -4,10 +4,13 @@ import com.tangnurse.ai.qa.dto.AskRequest;
 import com.tangnurse.ai.qa.dto.AskResponse;
 import com.tangnurse.ai.qa.dto.FeedbackRequest;
 import com.tangnurse.ai.qa.dto.HistoryResponse;
+import com.tangnurse.ai.qa.observability.TraceContext;
 import com.tangnurse.ai.qa.security.CurrentUser;
 import com.tangnurse.ai.qa.service.QaService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +31,7 @@ import java.util.Map;
 public class QaController {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Logger LOG = LoggerFactory.getLogger(QaController.class);
 
     private final QaService qaService;
     private final CurrentUser currentUser;
@@ -45,6 +49,9 @@ public class QaController {
     public void ask(@Valid @RequestBody AskRequest request,
                     HttpServletResponse response) throws IOException {
         AskResponse askResponse = qaService.ask(currentUser.userId(), request);
+        // C-5：把 traceId 与回答模式落到业务日志，便于用响应头的 X-Trace-Id 检索全链路
+        LOG.info("问答完成 traceId={} answerMode={} stream={}",
+                TraceContext.current(), askResponse.answerMode(), request.streamEnabled());
         if (request.streamEnabled()) {
             writeSse(askResponse, response);
         } else {

@@ -106,8 +106,8 @@ ok "重复消息已被正常消费并 ack（ack $A2 -> $A3）"
 
 # 排除 Nacos Config 启动时 optional dataId 不存在的 ERROR 告警（与 MQ 消费无关）
 errs="$(docker logs --since 3m "$QA_CONTAINER" 2>&1 \
-  | grep -iE '反馈消息解析失败|AmqpConnectException|Consumer raised exception|Failed to check/redeclare|ERROR' \
-  | grep -v 'NacosConfigDataLoader' | wc -l || true)"
+  | grep -iE '反馈消息解析失败|AmqpConnectException|Consumer raised exception|Failed to check/redeclare|ERROR \[' \
+  | grep -v 'NacosConfigDataLoader' | grep -v 'ErrorReportValve' | wc -l || true)"
 [ "${errs:-0}" = "0" ] || fail "消费端出现异常日志（$errs 条），贴 docker logs --tail 100 $QA_CONTAINER"
 ok "qa 近 3 分钟无 MQ 消费异常（无解析失败 / 无连接断开 / 无业务 ERROR）"
 

@@ -1,4 +1,4 @@
-# C-4c 微服务编排（Nacos + OpenFeign + Spring Cloud Gateway + Config + MQ 反馈）
+# C-5 微服务编排（Nacos + OpenFeign + Spring Cloud Gateway + Config + MQ 反馈 + TraceId 可观测）
 # 前置：先 mvn package -DskipTests 生成五个 jar
 # 网关二选一（互斥 profile，避免抢 8080）：
 #   Gateway（默认推荐）：docker compose --profile gateway up -d
@@ -30,6 +30,8 @@ services:
     image: eclipse-temurin:17-jre
     container_name: tanghushi-gateway
     profiles: ["gateway"]
+    # C-5 优雅停机：Docker 默认 10s 会早于 Spring 30s timeout 强杀，需放宽到 40s
+    stop_grace_period: 40s
     command: java -jar /app/gateway.jar
     volumes:
       - ./tanghushi-gateway/target/tanghushi-gateway-1.0.0.jar:/app/gateway.jar:ro
@@ -73,6 +75,8 @@ services:
   auth-service:
     image: eclipse-temurin:17-jre
     container_name: tanghushi-auth
+    # C-5 优雅停机：Docker 默认 10s 会早于 Spring 30s timeout 强杀，需放宽到 40s
+    stop_grace_period: 40s
     command: java -jar /app/auth.jar
     volumes:
       - ./tanghushi-auth/target/tanghushi-auth-1.0.0.jar:/app/auth.jar:ro
@@ -92,6 +96,8 @@ services:
   knowledge-service:
     image: eclipse-temurin:17-jre
     container_name: tanghushi-knowledge
+    # C-5 优雅停机：Docker 默认 10s 会早于 Spring 30s timeout 强杀，需放宽到 40s
+    stop_grace_period: 40s
     command: java -jar /app/knowledge.jar
     volumes:
       - ./tanghushi-knowledge/target/tanghushi-knowledge-1.0.0.jar:/app/knowledge.jar:ro
@@ -117,6 +123,8 @@ services:
   qa-service:
     image: eclipse-temurin:17-jre
     container_name: tanghushi-qa
+    # C-5 优雅停机：Docker 默认 10s 会早于 Spring 30s timeout 强杀，需放宽到 40s
+    stop_grace_period: 40s
     command: java -jar /app/qa.jar
     volumes:
       - ./tanghushi-qa/target/tanghushi-qa-1.0.0.jar:/app/qa.jar:ro
@@ -142,7 +150,7 @@ services:
       # Boot 4 在占位符解析阶段不做环境变量宽松绑定，直接传 QA_FEEDBACK_MODE 会静默回退 memory
       TANGNURSE_AI_QA_FEEDBACK_MODE: ${QA_FEEDBACK_MODE:-memory}
       # C-4c 实机验证：暴露 actuator 端点读 @RefreshScope bean（默认收窄，不额外开放）
-      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:-health,info,refresh}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:-health,info,refresh,metrics}
       MANAGEMENT_ENDPOINT_CONFIGPROPS_ACCESS: ${MANAGEMENT_ENDPOINT_CONFIGPROPS_ACCESS:-none}
       # Boot 4 的 Show 枚举：never(脱敏 ******) / when-authorized / always；验证 bean 值需 always
       MANAGEMENT_ENDPOINT_CONFIGPROPS_SHOWVALUES: ${MANAGEMENT_ENDPOINT_CONFIGPROPS_SHOWVALUES:-never}
@@ -169,6 +177,8 @@ services:
   meal-service:
     image: eclipse-temurin:17-jre
     container_name: tanghushi-meal
+    # C-5 优雅停机：Docker 默认 10s 会早于 Spring 30s timeout 强杀，需放宽到 40s
+    stop_grace_period: 40s
     command: java -jar /app/meal.jar
     volumes:
       - ./tanghushi-meal/target/tanghushi-meal-1.0.0.jar:/app/meal.jar:ro

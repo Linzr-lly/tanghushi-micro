@@ -76,4 +76,14 @@ class GatewayApplicationTest {
         assertThat(httpClientProperties.getResponseTimeout()).isEqualTo(Duration.ofSeconds(300));
         assertThat(httpClientProperties.getConnectTimeout()).isEqualTo(5000);
     }
+
+    @Test
+    void localEndpointsAlsoCarryTraceId() {
+        // WebFilter 覆盖网关本地端点（GlobalFilter 只覆盖 lb:// 路由请求）
+        webTestClient.get().uri("/health")
+                .header("X-Trace-Id", "local-endpoint-42")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals("X-Trace-Id", "local-endpoint-42");
+    }
 }

@@ -1,11 +1,11 @@
 package com.tangnurse.ai.qa.gateway;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,7 +19,7 @@ class TraceIdGlobalFilterTest {
     void generatesAndEchoesTraceIdWhenAbsent() {
         ServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/health").build());
         ServerWebExchange[] captured = new ServerWebExchange[1];
-        GatewayFilterChain chain = ex -> {
+        WebFilterChain chain = ex -> {
             captured[0] = ex;
             return Mono.empty();
         };
@@ -37,7 +37,7 @@ class TraceIdGlobalFilterTest {
         ServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/health")
                 .header(TraceIdGlobalFilter.TRACE_ID_HEADER, "caller-supplied-42").build());
         ServerWebExchange[] captured = new ServerWebExchange[1];
-        GatewayFilterChain chain = ex -> {
+        WebFilterChain chain = ex -> {
             captured[0] = ex;
             return Mono.empty();
         };

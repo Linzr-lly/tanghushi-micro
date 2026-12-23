@@ -36,7 +36,7 @@
 ## 构建与测试
 
 ```bash
-mvn test                      # 116 个测试（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 6）
+mvn test                      # 117 个测试（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 7）
 mvn package -DskipTests
 ```
 
@@ -274,7 +274,7 @@ bash scripts/verify-gateway-routes.sh
 
 **全链路 TraceId（轻量 header 方案，不引 Tracing 中间件）**
 
-- Gateway 全局过滤器 `TraceIdGlobalFilter`（`Ordered.HIGHEST_PRECEDENCE`）：请求无 `X-Trace-Id` 则生成 32 位无横线 UUID，有则原样透传；同时写入下游请求头与响应头，调用方可拿同一 ID 检索日志。
+- Gateway 入口过滤器 `TraceIdGlobalFilter`（WebFlux `WebFilter`，`Ordered.HIGHEST_PRECEDENCE`）：请求无 `X-Trace-Id` 则生成 32 位无横线 UUID，有则原样透传；同时写入下游请求头与响应头，调用方可拿同一 ID 检索日志。**必须用 `WebFilter` 而非 Gateway `GlobalFilter`**：后者只在匹配 `lb://` 路由的请求上执行，网关自身的 `/health`、`/actuator/**` 会漏掉 traceId；且 Spring 7 中 `WebFilter`/`WebFilterChain` 在 `org.springframework.web.server.*`（不在 `org.springframework.web.filter.*`）。
 - 下游 Servlet 服务在 common 模块共享 `TraceIdFilter`：读取 `X-Trace-Id`（无则自建）写入 SLF4J MDC，`finally` 清理避免线程池串号；日志 pattern 配 `level: "%5p [traceId=%X{traceId:-}]"`。
 - qa 侧 `TraceIdFeignInterceptor` 把 MDC 中的 traceId 写回 Feign 请求头，使 `qa → knowledge-service` 的远程检索共享同一 ID。
 - WebFlux 网关不写 MDC（Reactor 上下文切换易丢），MDC 只落在 Servlet 服务；`tangnurse.observability.trace-enabled=false` 可一键关闭整条链。
@@ -286,12 +286,15 @@ bash scripts/verify-gateway-routes.sh
 
 **稳定性：优雅停机**
 
-- 所有服务 `server.shutdown=graceful` + `spring.lifecycle.timeout-per-shutdown-phase=${SHUTDOWN_TIMEOUT:30s}`；停止时先摘流量、等在途请求（含 SSE 长流）排空再关容器，配合 RabbitMQ 消费端避免「处理到一半被 kill」。
+- 所有服务 `server.shutdown=graceful` + `spring.lifecycle.timeout-per-shutdown-phase=${SHUTDOWN_TIMEOUT:30s}`；compose 对五个 Java 服务设 `stop_grace_period: 40s`（Docker 默认 10s 会早于 Spring 30s 强杀）；停止时先摘流量、等在途请求（含 SSE 长流）排空再关容器，配合 RabbitMQ 消费端避免「处理到一半被 kill」。
 
 ```bash
-# 实机验证（Linux 虚拟机，服务栈按 C-4 起好后）
+# 实机验证（Linux 虚拟机，服务栈按 C-4 起好后；等 Nacos 5 服务注册完成再跑）
 bash scripts/verify-trace-and-metrics.sh
-# 覆盖：Gateway 生成 32 位 traceId / 调用方 header 透传 / qa 收到同一 ID / metrics 端点 / 日志 pattern
+# 覆盖：Gateway 生成 32 位 traceId / 调用方 header 透传 / qa 收到同一 ID /
+#       qa + knowledge 业务日志命中同一 traceId / Gateway 与 qa metrics 端点 / 日志 pattern
 ```
 
-**测试**：`mvn test` 116/116（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 6）。
+**实机结论（2026-12-23，Linux 虚拟机）**：脚本全绿。Gateway `/health` 生成 32 位 traceId；调用方自定义 header 原样透传；问答响应头回写同一 ID；qa 业务日志 `问答完成 traceId=...` 与 knowledge 业务日志 `远程检索完成 traceId=...` 命中同一 ID，证明 Feign 跨服务透传真实生效；`/actuator/metrics` 在 Gateway 与 qa 均返回 JVM/HTTP 指标；`StopTimeout=40` 生效。回跑 C-4 六个脚本无回归。
+
+**测试**：`mvn test` 117/117（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 7）。
