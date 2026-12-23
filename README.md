@@ -1,6 +1,31 @@
-# 糖护士 · 微服务拆分工程（C-1 → C-5 + D 产品化交付）
+# 糖护士 · 微服务拆分工程
 
-个人独立开发项目。本仓库是微服务端，单体基线（Spring Boot 单体 + 前端）在兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
+![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white) ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.6-6DB33F) ![Nacos](https://img.shields.io/badge/Nacos-3.3.1-4B9FD5) ![Gateway](https://img.shields.io/badge/Gateway-5.0.6-6DB33F) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white) ![Tests](https://img.shields.io/badge/tests-117%2F117-brightgreen) ![Scripts](https://img.shields.io/badge/e2e%20scripts-7%2B1-brightgreen) ![Personal](https://img.shields.io/badge/personal%20project-blue)
+
+**个人独立开发** · 糖尿病健康管理平台 · 基于 Spring Boot 4 + Spring AI Alibaba 的 RAG 智能问答，从单体渐进式演进为 Nacos 注册发现 + Spring Cloud Gateway + OpenFeign + RabbitMQ 微服务架构；**全链路已在 Linux 虚拟机用 Docker Compose 实机跑通并验证**。
+
+![糖护士微服务总体架构](docs/architecture.svg)
+
+| 7 Maven 模块 | 5 可执行服务 | 117 单元测试 | 7 实机验证 + 1 演示脚本 | 5 Nacos 实例 | 3 `lb://` 路由 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 契约共享 + 5 服务 + 网关 | 8 容器 Compose 编排 | 全绿 | 全绿 | 注册发现 + 配置热更新 | SSE 300s |
+
+> 单体基线（Spring Boot 单体 + 前端）位于兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
+
+<details>
+<summary><b>目录导航</b></summary>
+
+- [阶段演进 C-1 → D](#阶段演进)
+- [模块与端口](#模块)
+- [鉴权模型](#鉴权模型b2-1)
+- [构建与本地启动](#构建与测试)
+- [Docker Compose 部署](#docker-compose含网关)
+- [C-4 / C-5 实机验证](#实机验证linux-虚拟机2026-12-22)
+- [D 产品化交付与演示（含文档索引）](#d产品化交付与演示)
+
+</details>
+
+## 阶段演进
 
 - **C-1**：抽 `common` + 拆 `knowledge-service`，跨服务检索 + 超时降级
 - **C-2**：拆 `auth-service` + Nginx 网关，统一入口与鉴权
@@ -302,7 +327,7 @@ bash scripts/verify-trace-and-metrics.sh
 
 ## D：产品化交付与演示
 
-![总体架构](docs/architecture.svg)
+> 总体架构图见文首；另有 [演进路线](docs/evolution.svg) 与 [问答全链路时序](docs/ask-flow.svg)。
 
 ```bash
 # 3 分钟全流程演示（Linux 虚拟机，服务栈起好后；自动自检并自愈 ES 灌库）
