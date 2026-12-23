@@ -1,4 +1,4 @@
-# 糖护士 · 微服务拆分工程（C-1 → C-5）
+# 糖护士 · 微服务拆分工程（C-1 → C-5 + D 产品化交付）
 
 个人独立开发项目。本仓库是微服务端，单体基线（Spring Boot 单体 + 前端）在兄弟仓库 [tanghushi](https://github.com/Linzr-lly/tanghushi)，两者互不依赖、可分别运行。设计依据见 [微服务改造可行性评估与拆分方案](docs/微服务改造可行性评估与拆分方案.md)。
 
@@ -8,7 +8,8 @@
 - **C-4a**：Nacos 注册发现 + OpenFeign 替换 `RestClient`，保留 `rest` 双栈回退
 - **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退
 - **C-4c**：Nacos Config 配置热更新（`@RefreshScope` + `optional:` import）+ RabbitMQ 反馈异步消费端（幂等落库）
-- **C-5**：可观测性与稳定性加固——全链路 TraceId 贯穿、actuator metrics、优雅停机（当前阶段）
+- **C-5**：可观测性与稳定性加固——全链路 TraceId 贯穿、actuator metrics、优雅停机
+- **D**：产品化交付——架构图、3 分钟全流程演示脚本、坑与解决、面试话术与简历亮点（当前阶段）
 
 > 免责声明：本项目为个人独立开发的技术实践，知识内容仅作学习参考，不构成医疗建议；不作任何诊疗、用药或健康决策依据。
 
@@ -298,3 +299,24 @@ bash scripts/verify-trace-and-metrics.sh
 **实机结论（2026-12-23，Linux 虚拟机）**：脚本全绿。Gateway `/health` 生成 32 位 traceId；调用方自定义 header 原样透传；问答响应头回写同一 ID；qa 业务日志 `问答完成 traceId=...` 与 knowledge 业务日志 `远程检索完成 traceId=...` 命中同一 ID，证明 Feign 跨服务透传真实生效；`/actuator/metrics` 在 Gateway 与 qa 均返回 JVM/HTTP 指标；`StopTimeout=40` 生效。回跑 C-4 六个脚本无回归。
 
 **测试**：`mvn test` 117/117（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 7）。
+
+## D：产品化交付与演示
+
+![总体架构](docs/architecture.svg)
+
+```bash
+# 3 分钟全流程演示（Linux 虚拟机，服务栈起好后；自动自检并自愈 ES 灌库）
+bash scripts/demo-full-flow.sh
+# DEMO_PAUSE=1 bash scripts/demo-full-flow.sh   # 每段停 2s，便于录屏讲解
+```
+
+实机跑通（2026-12-23）：5 服务注册 → 登录 JWT 160 → 网关生成 32 位 traceId → RAG SSE 34 delta + 1 done（ES 15 条片段、检索 chunks=4、无 DashScope Key 走抽取式降级）→ 同一 traceId 命中 qa 与 knowledge 业务日志 → 反馈 200 → Gateway/qa metrics 200 → `StopTimeout=40`。
+
+| 交付物 | 用途 |
+|---|---|
+| [架构设计说明](docs/架构设计说明.md) + [总体架构](docs/architecture.svg) / [演进路线](docs/evolution.svg) / [问答时序](docs/ask-flow.svg) | 答辩与开发同步的系统全景 |
+| [全流程演示脚本](docs/全流程演示脚本.md) + `scripts/demo-full-flow.sh` | 3 分钟录屏分镜、讲解词与一键演示 |
+| [坑与解决](docs/坑与解决.md) | 5 个真实分布式问题：现象 / 定位 / 根因 / 修复 / 方法论 |
+| [面试话术稿](docs/面试话术稿.md) | 3 段核心话术 + 3 条 STAR 项目描述 + 高频追问速答 |
+| [简历技术亮点](docs/简历技术亮点.md) | 可直接粘贴的简历条目与量化数据 |
+| [C-5 实机验证变更说明](docs/C-5_实机验证变更说明.md) | 同步给开发的修复清单、升级步骤与回滚指引 |

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 13px; fill: #64748b; }
+      .box-t { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .box-s { font-size: 12px; fill: #475569; }
+      .edge { font-size: 11px; fill: #334155; font-weight: 600; }
+      .layer { font-size: 12px; font-weight: 700; fill: #94a3b8; letter-spacing: 1px; }
+      .line { stroke: #475569; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; marker-end: url(#arrowDash); }
+      .tag { font-size: 11px; font-weight: 700; fill: #ffffff; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="780" fill="#ffffff"/>
+  <text x="40" y="42" class="title">糖护士 · 微服务总体架构（C-1 → C-5）</text>
+  <text x="40" y="66" class="sub">个人独立开发 · Spring Boot 4.1.3 / Spring Cloud 2025.1.6 / Nacos 3.3.1 / Gateway 5.0.6 · Docker Compose 8 容器实机验证</text>
+  <line x1="40" y1="80" x2="1160" y2="80" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- 层标签 -->
+  <text x="40" y="112" class="layer">入口</text>
+  <text x="40" y="207" class="layer">统一网关</text>
+  <text x="40" y="322" class="layer">业务服务</text>
+  <text x="40" y="457" class="layer">内网检索</text>
+  <text x="40" y="592" class="layer">基础设施</text>
+
+  <!-- 入口 -->
+  <rect x="380" y="98" width="440" height="62" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+  <text x="600" y="124" text-anchor="middle" class="box-t">前端 React / Vite · 调用方 / curl</text>
+  <text x="600" y="146" text-anchor="middle" class="box-s">登录 · 问答(SSE) · 反馈 · 餐食计划 · 携带 X-Trace-Id</text>
+
+  <!-- 网关 -->
+  <rect x="300" y="185" width="480" height="78" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+  <text x="540" y="213" text-anchor="middle" class="box-t">Spring Cloud Gateway 5 · :8080</text>
+  <text x="540" y="234" text-anchor="middle" class="box-s">WebFilter 生成/透传 traceId → lb:// 服务名路由 · SSE 300s · 不验签</text>
+  <text x="540" y="251" text-anchor="middle" class="box-s">3 条路由：/api/v1/auth/** · /api/v1/ai/qa/** · /api/v1/meal/**</text>
+
+  <rect x="820" y="185" width="240" height="78" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="940" y="213" text-anchor="middle" class="box-t" fill="#64748b">Nginx · :8080（备选）</text>
+  <text x="940" y="236" text-anchor="middle" class="box-s">--profile nginx 一键回退</text>
+  <text x="940" y="252" text-anchor="middle" class="box-s">静态 upstream · 与 Gateway 互斥</text>
+
+  <!-- 业务服务 -->
+  <rect x="60" y="300" width="250" height="98" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="185" y="328" text-anchor="middle" class="box-t">auth-service · :8081</text>
+  <text x="185" y="350" text-anchor="middle" class="box-s">JWT 签发 / HS256 本地验签</text>
+  <text x="185" y="368" text-anchor="middle" class="box-s">独占 tb_app_user · BCrypt</text>
+  <text x="185" y="386" text-anchor="middle" class="box-s">共享密钥 JWT_SECRET</text>
+
+  <rect x="345" y="300" width="300" height="98" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="495" y="328" text-anchor="middle" class="box-t">qa-service · :8082</text>
+  <text x="495" y="350" text-anchor="middle" class="box-s">RAG 编排 · 置信度闸门 · SSE · 会话/反馈</text>
+  <text x="495" y="368" text-anchor="middle" class="box-s">TraceIdFilter(MDC) + TraceIdFeignInterceptor</text>
+  <text x="495" y="386" text-anchor="middle" class="box-s">@RefreshScope 动态阈值 · MQ 反馈消费端</text>
+
+  <rect x="690" y="300" width="250" height="98" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="815" y="328" text-anchor="middle" class="box-t">meal-service · :8084</text>
+  <text x="815" y="350" text-anchor="middle" class="box-s">菜谱目录 · 七天计划</text>
+  <text x="815" y="368" text-anchor="middle" class="box-s">采购清单 · 库存</text>
+  <text x="815" y="386" text-anchor="middle" class="box-s">按 uid 隔离 · 事务整存整取</text>
+
+  <!-- 内网检索 -->
+  <rect x="345" y="435" width="300" height="98" rx="10" fill="#eef6ff" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="495" y="463" text-anchor="middle" class="box-t">knowledge-service · :8083（仅内网）</text>
+  <text x="495" y="485" text-anchor="middle" class="box-s">POST /internal/v1/retrieve · TraceIdFilter(MDC)</text>
+  <text x="495" y="503" text-anchor="middle" class="box-s">BM25 + kNN + RRF 融合 · Rerank</text>
+  <text x="495" y="521" text-anchor="middle" class="box-s">超时 3s 兜底本地内存检索</text>
+
+  <rect x="690" y="435" width="250" height="98" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="815" y="463" text-anchor="middle" class="box-t">Elasticsearch 8 · :9200</text>
+  <text x="815" y="485" text-anchor="middle" class="box-s">医学知识库索引</text>
+  <text x="815" y="503" text-anchor="middle" class="box-s">text-embedding-v4 / HashingEmbedding</text>
+  <text x="815" y="521" text-anchor="middle" class="box-s">灌库 + 实机验证脚本可重复运行</text>
+
+  <!-- 基础设施 -->
+  <rect x="60" y="570" width="250" height="98" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.8"/>
+  <text x="185" y="598" text-anchor="middle" class="box-t">Nacos 3.3.1 · :8848</text>
+  <text x="185" y="620" text-anchor="middle" class="box-s">5 服务注册发现 · lb:// 解析</text>
+  <text x="185" y="638" text-anchor="middle" class="box-s">Config 热更新（tanghushi-common.yaml）</text>
+  <text x="185" y="656" text-anchor="middle" class="box-s">console :9080 / v3/console/cs/config</text>
+
+  <rect x="345" y="570" width="250" height="98" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="470" y="598" text-anchor="middle" class="box-t">RabbitMQ · :5672 / :15672</text>
+  <text x="470" y="620" text-anchor="middle" class="box-s">qa.exchange → qa.feedback.#</text>
+  <text x="470" y="638" text-anchor="middle" class="box-s">qa.feedback.stat.queue</text>
+  <text x="470" y="656" text-anchor="middle" class="box-s">反馈异步解耦 · 重复投递 ack</text>
+
+  <rect x="690" y="570" width="250" height="98" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="815" y="598" text-anchor="middle" class="box-t">MySQL + Flyway</text>
+  <text x="815" y="620" text-anchor="middle" class="box-s">tb_feedback_stat 幂等落库</text>
+  <text x="815" y="638" text-anchor="middle" class="box-s">UNIQUE(message_id, user_id)</text>
+  <text x="815" y="656" text-anchor="middle" class="box-s">INSERT ... WHERE NOT EXISTS</text>
+
+  <rect x="975" y="570" width="185" height="98" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1067" y="598" text-anchor="middle" class="box-t">可观测 / 稳定性</text>
+  <text x="1067" y="620" text-anchor="middle" class="box-s">[traceId=%X{traceId:-}]</text>
+  <text x="1067" y="638" text-anchor="middle" class="box-s">/actuator/metrics</text>
+  <text x="1067" y="656" text-anchor="middle" class="box-s">graceful 30s + 40s 排空</text>
+
+  <!-- 连线 -->
+  <path d="M 600 160 L 600 185" class="line"/>
+  <text x="612" y="178" class="edge">HTTP / SSE</text>
+
+  <path d="M 400 263 L 185 263 L 185 300" class="line"/>
+  <text x="215" y="286" class="edge">lb://auth-service</text>
+  <path d="M 540 263 L 540 300" class="line"/>
+  <text x="550" y="286" class="edge">lb://qa-service</text>
+  <path d="M 680 263 L 815 263 L 815 300" class="line"/>
+  <text x="720" y="286" class="edge">lb://meal-service</text>
+  <path d="M 780 224 L 820 224" class="dash"/>
+
+  <!-- qa -> knowledge -->
+  <path d="M 495 398 L 495 435" class="line"/>
+  <text x="507" y="420" class="edge">OpenFeign · X-Trace-Id</text>
+
+  <!-- knowledge -> ES -->
+  <path d="M 645 484 L 690 484" class="line"/>
+
+  <!-- qa -> RabbitMQ -->
+  <path d="M 470 398 L 470 570" class="line"/>
+  <text x="480" y="542" class="edge">publish FeedbackEvent</text>
+
+  <!-- RabbitMQ -> MySQL -->
+  <path d="M 595 619 L 690 619" class="line"/>
+  <text x="604" y="611" class="edge">消费端幂等落库</text>
+
+  <!-- 业务 -> Nacos（注册/发现/Config） -->
+  <path d="M 185 398 L 185 450 L 90 450 L 90 570" class="dash"/>
+  <text x="98" y="530" class="edge" fill="#6d28d9">注册 / 发现 / Config</text>
+  <path d="M 185 450 L 495 450" class="dash" opacity="0.45"/>
+
+  <!-- 底部说明 -->
+  <rect x="40" y="692" width="1120" height="68" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="58" y="715" class="box-s"><tspan font-weight="700" fill="#0f172a">TraceId 链路：</tspan>Gateway WebFilter(32位 UUID / 透传) → 下游 TraceIdFilter 写 MDC → qa Feign 拦截器 → knowledge；同一 ID 贯穿 qa「问答完成」与 knowledge「远程检索完成」日志</text>
+  <text x="58" y="737" class="box-s"><tspan font-weight="700" fill="#0f172a">降级路径：</tspan>DashScope Key 缺失 → 抽取式回答 · ES 超时 → 内存检索 · knowledge 实例停止 → Feign fallback（answerMode=fallback，HTTP 200） · Nacos 关闭 → rest 直连 · Gateway → Nginx profile</text>
+</svg>
