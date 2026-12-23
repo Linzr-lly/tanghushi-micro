@@ -24,9 +24,12 @@ import com.tangnurse.ai.qa.retriever.KnowledgeTransport;
 import com.tangnurse.ai.qa.retriever.RemoteKnowledgeRetriever;
 import com.tangnurse.ai.qa.retriever.RestKnowledgeTransport;
 import com.tangnurse.ai.qa.util.SnowflakeIdGenerator;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -80,12 +83,17 @@ public class QaInfrastructureConfiguration {
     public KnowledgeRetriever remoteKnowledgeRetriever(
             @Value("${tangnurse.ai.qa.knowledge.url:http://localhost:8083}") String url,
             @Value("${tangnurse.ai.qa.knowledge.client-mode:rest}") String clientMode,
+            @Value("${tangnurse.observability.resilience.enabled:true}") boolean resilienceEnabled,
             KnowledgeRetrieverClient feignClient,
+            ObjectProvider<CircuitBreakerRegistry> circuitBreakerRegistry,
+            ObjectProvider<RateLimiterRegistry> rateLimiterRegistry,
             QaRuntimeProperties runtime) {
         KnowledgeTransport transport = "feign".equalsIgnoreCase(clientMode)
                 ? new FeignKnowledgeTransport(feignClient)
                 : new RestKnowledgeTransport(url);
-        return new RemoteKnowledgeRetriever(transport, buildLocalRetriever(runtime));
+        return new RemoteKnowledgeRetriever(transport, buildLocalRetriever(runtime),
+                resilienceEnabled ? circuitBreakerRegistry.getIfAvailable() : null,
+                resilienceEnabled ? rateLimiterRegistry.getIfAvailable() : null);
     }
 
     @Bean

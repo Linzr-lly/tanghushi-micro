@@ -9,25 +9,24 @@ import org.springframework.cloud.openfeign.FallbackFactory;
 import java.util.List;
 
 /**
- * Feign 调用失败时的降级：与 C-1 保持一致，退回本地内存检索，而不是把 500 抛给前端。
+ * Feign 调用失败时向上抛出不可用信号，由 Resilience4j 统计失败并触发熔断，
+ * 真正的本地内存降级由 {@link RemoteKnowledgeRetriever} 统一执行。
  */
 public class KnowledgeFallbackFactory implements FallbackFactory<KnowledgeRetrieverClient> {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeFallbackFactory.class);
 
-    private final KnowledgeRetriever fallback;
-
     public KnowledgeFallbackFactory(KnowledgeRetriever fallback) {
-        this.fallback = fallback;
+        // 保留 C-4a 构造签名兼容；降级职责已上移到 RemoteKnowledgeRetriever
     }
 
     @Override
     public KnowledgeRetrieverClient create(Throwable cause) {
-        log.warn("OpenFeign 调用 knowledge-service 失败，降级为本地内存检索: {}", cause.toString());
+        log.warn("OpenFeign 调用 knowledge-service 失败，上报熔断状态机: {}", cause.toString());
         return new KnowledgeRetrieverClient() {
             @Override
             public List<RetrievedChunk> retrieve(RetrieveRequest request) {
-                return fallback.retrieve(request.originalQuestion(), request.rewrittenQuestion(), request.keywords());
+                throw new KnowledgeRemoteUnavailableException(cause);
             }
         };
     }

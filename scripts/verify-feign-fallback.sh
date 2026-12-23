@@ -21,8 +21,15 @@ fail() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || fail "未找到 curl"
 command -v docker >/dev/null 2>&1 || fail "未找到 docker"
 
-# 无论成功失败都把 knowledge-service 拉回来，避免污染后续验证
-restore() { docker start "$KNOWLEDGE_CONTAINER" >/dev/null 2>&1 || true; }
+# 无论成功失败都把 knowledge-service 拉回来并等 Nacos 重新注册，避免污染后续验证
+restore() {
+  docker start "$KNOWLEDGE_CONTAINER" >/dev/null 2>&1 || true
+  for i in $(seq 1 30); do
+    n="$(curl -s "http://127.0.0.1:8848/nacos/v3/client/ns/instance/list?serviceName=knowledge-service&groupName=DEFAULT_GROUP&namespaceId=public&healthyOnly=true" 2>/dev/null | grep -c '"healthy"[[:space:]]*:[[:space:]]*true' || true)"
+    [ "${n:-0}" -ge 1 ] && break
+    sleep 2
+  done
+}
 trap restore EXIT
 
 login="$(curl -sS -X POST "$GW/api/v1/auth/login" -H 'Content-Type: application/json' \
@@ -62,8 +69,9 @@ ok "停实例后仍返回 200 且有 answer（未把 500 抛给前端）"
 
 # 实际生效的兜底是 RemoteKnowledgeRetriever 的 catch：FeignException/RetryableException 都在此降级
 # （KnowledgeFallbackFactory 是第二层保险，OpenFeign 对 HTTP 错误异常通常先抛给调用方）
+# grep -q 会提前关闭管道，在 pipefail 下使 docker logs 收到 SIGPIPE(141)，故不加 -q
 docker logs --since 2m "$QA_CONTAINER" 2>&1 \
-  | grep -q '远程检索失败，降级为本地内存检索' \
+  | grep -E '远程检索(受限或)?失败，降级为本地内存检索|CallNotPermittedException' >/dev/null \
   || fail "未见降级日志，贴 docker logs --tail 100 $QA_CONTAINER"
 ok "qa 日志命中远程检索降级分支（RemoteKnowledgeRetriever）"
 

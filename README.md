@@ -1,12 +1,12 @@
-# 糖护士 · 微服务拆分工程
+# 糖护士 · 微服务拆分工程（C-1 → C-6 + D 产品化交付）
 
-![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white) ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.6-6DB33F) ![Nacos](https://img.shields.io/badge/Nacos-3.3.1-4B9FD5) ![Gateway](https://img.shields.io/badge/Gateway-5.0.6-6DB33F) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white) ![Tests](https://img.shields.io/badge/tests-117%2F117-brightgreen) ![Scripts](https://img.shields.io/badge/e2e%20scripts-7%2B1-brightgreen) ![Personal](https://img.shields.io/badge/personal%20project-blue)
+![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white) ![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.1.6-6DB33F) ![Nacos](https://img.shields.io/badge/Nacos-3.3.1-4B9FD5) ![Gateway](https://img.shields.io/badge/Gateway-5.0.6-6DB33F) ![Resilience4j](https://img.shields.io/badge/Resilience4j-2.4.0-16A085) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-FF6600?logo=rabbitmq&logoColor=white) ![Tests](https://img.shields.io/badge/tests-120%2F120-brightgreen) ![Scripts](https://img.shields.io/badge/e2e%20scripts-8%2B1-brightgreen) ![Personal](https://img.shields.io/badge/personal%20project-blue)
 
 **个人独立开发** · 糖尿病健康管理平台 · 基于 Spring Boot 4 + Spring AI Alibaba 的 RAG 智能问答，从单体渐进式演进为 Nacos 注册发现 + Spring Cloud Gateway + OpenFeign + RabbitMQ 微服务架构；**全链路已在 Linux 虚拟机用 Docker Compose 实机跑通并验证**。
 
 ![糖护士微服务总体架构](docs/architecture.svg)
 
-| 7 Maven 模块 | 5 可执行服务 | 117 单元测试 | 7 实机验证 + 1 演示脚本 | 5 Nacos 实例 | 3 `lb://` 路由 |
+| 7 Maven 模块 | 5 可执行服务 | 120 单元测试 | 8 实机验证 + 1 演示脚本 | 5 Nacos 实例 | 3 `lb://` 路由 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | 契约共享 + 5 服务 + 网关 | 8 容器 Compose 编排 | 全绿 | 全绿 | 注册发现 + 配置热更新 | SSE 300s |
 
@@ -21,6 +21,7 @@
 - [构建与本地启动](#构建与测试)
 - [Docker Compose 部署](#docker-compose含网关)
 - [C-4 / C-5 实机验证](#实机验证linux-虚拟机2026-12-22)
+- [C-6 压测与限流熔断](#c-6压测与限流熔断)
 - [D 产品化交付与演示（含文档索引）](#d产品化交付与演示)
 
 </details>
@@ -34,7 +35,8 @@
 - **C-4b**：Spring Cloud Gateway 替换 Nginx 作默认网关，`lb://` 服务名路由 + SSE 300s，Nginx 保留为 profile 一键回退
 - **C-4c**：Nacos Config 配置热更新（`@RefreshScope` + `optional:` import）+ RabbitMQ 反馈异步消费端（幂等落库）
 - **C-5**：可观测性与稳定性加固——全链路 TraceId 贯穿、actuator metrics、优雅停机
-- **D**：产品化交付——架构图、3 分钟全流程演示脚本、坑与解决、面试话术与简历亮点（当前阶段）
+- **C-6**：Resilience4j 限流 + 熔断与实机压测（`CLOSED → OPEN → HALF_OPEN → CLOSED` 闭环）
+- **D**：产品化交付——架构图、3 分钟全流程演示脚本、坑与解决、面试话术与简历亮点
 
 > 免责声明：本项目为个人独立开发的技术实践，知识内容仅作学习参考，不构成医疗建议；不作任何诊疗、用药或健康决策依据。
 
@@ -62,7 +64,7 @@
 ## 构建与测试
 
 ```bash
-mvn test                      # 117 个测试（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 7）
+mvn test                      # 120 个测试（common 3 + auth 7 + knowledge 19 + qa 79 + meal 5 + gateway 7）
 mvn package -DskipTests
 ```
 
@@ -323,7 +325,23 @@ bash scripts/verify-trace-and-metrics.sh
 
 **实机结论（2026-12-23，Linux 虚拟机）**：脚本全绿。Gateway `/health` 生成 32 位 traceId；调用方自定义 header 原样透传；问答响应头回写同一 ID；qa 业务日志 `问答完成 traceId=...` 与 knowledge 业务日志 `远程检索完成 traceId=...` 命中同一 ID，证明 Feign 跨服务透传真实生效；`/actuator/metrics` 在 Gateway 与 qa 均返回 JVM/HTTP 指标；`StopTimeout=40` 生效。回跑 C-4 六个脚本无回归。
 
-**测试**：`mvn test` 117/117（common 3 + auth 7 + knowledge 19 + qa 76 + meal 5 + gateway 7）。
+**测试**：`mvn test` 120/120（common 3 + auth 7 + knowledge 19 + qa 79 + meal 5 + gateway 7）。
+
+## C-6：压测与限流熔断
+
+基于 **Resilience4j 2.4.0（`resilience4j-spring-boot4`）** 在 `RemoteKnowledgeRetriever` 外层叠加限流 + 熔断；`KnowledgeFallbackFactory` 改为抛不可用信号，由熔断状态机统计真实失败，最终统一降级到本地内存检索（业务侧仍 HTTP 200）。
+
+- 熔断实例 `knowledgeretrieval`：滑动窗口 10 / 最小调用 5 / 失败率 50% / OPEN 15s / 半开探针 3；限流 40 次/1s（不阻塞，超限直接降级）。
+- 可观测：`/actuator/circuitbreakers`、`/actuator/ratelimiters` 与 `resilience4j.*` 指标；总开关 `TANGNURSE_OBSERVABILITY_RESILIENCE_ENABLED=false` 一键回退 C-5 行为。
+
+```bash
+bash scripts/verify-resilience-load.sh
+# 实机结果：基线 40/40 HTTP 200（P50=0.251s / P95=4.149s / ~1.6 req/s），
+# 限流 2/s 并发 10 → 8 次 RequestNotPermitted 全部降级 200，
+# 停 knowledge → OPEN（notPermittedCalls=3）→ 恢复后 HALF_OPEN → CLOSED
+```
+
+详见 [压测与限流熔断报告](docs/压测与限流熔断报告.md)。
 
 ## D：产品化交付与演示
 
@@ -345,3 +363,4 @@ bash scripts/demo-full-flow.sh
 | [面试话术稿](docs/面试话术稿.md) | 3 段核心话术 + 3 条 STAR 项目描述 + 高频追问速答 |
 | [简历技术亮点](docs/简历技术亮点.md) | 可直接粘贴的简历条目与量化数据 |
 | [C-5 实机验证变更说明](docs/C-5_实机验证变更说明.md) | 同步给开发的修复清单、升级步骤与回滚指引 |
+| [压测与限流熔断报告](docs/压测与限流熔断报告.md) | C-6 Resilience4j 改造、实机量化数据与踩坑记录 |

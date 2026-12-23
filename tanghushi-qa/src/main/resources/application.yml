@@ -44,8 +44,8 @@ management:
   endpoints:
     web:
       exposure:
-        # C-4c：refresh 用于 Nacos 配置热更新；C-5：metrics 用于可观测性
-        include: health,info,refresh,metrics
+        # C-4c：refresh 热更新；C-5：metrics 可观测；C-6：circuitbreakers / ratelimiters 韧性状态
+        include: health,info,refresh,metrics,circuitbreakers,ratelimiters
   endpoint:
     health:
       show-details: when-authorized
@@ -107,3 +107,21 @@ tangnurse:
 logging:
   pattern:
     level: "%5p [traceId=%X{traceId:-}]"
+
+# C-6 韧性：远程检索限流 + 熔断（默认参数保守，压测可通过环境变量覆盖）
+resilience4j:
+  circuitbreaker:
+    instances:
+      knowledgeretrieval:
+        sliding-window-size: ${CB_SLIDING_WINDOW_SIZE:10}
+        minimum-number-of-calls: ${CB_MINIMUM_CALLS:5}
+        failure-rate-threshold: ${CB_FAILURE_RATE_THRESHOLD:50}
+        wait-duration-in-open-state: ${CB_WAIT_OPEN:15s}
+        permitted-number-of-calls-in-half-open-state: ${CB_HALF_OPEN_CALLS:3}
+        register-health-indicator: true
+  ratelimiter:
+    instances:
+      knowledgeretrieval:
+        limit-for-period: ${RL_LIMIT_FOR_PERIOD:40}
+        limit-refresh-period: ${RL_REFRESH_PERIOD:1s}
+        timeout-duration: 0s
