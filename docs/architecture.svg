@@ -123,18 +123,17 @@
   <!-- knowledge -> ES -->
   <path d="M 645 484 L 690 484" class="line"/>
 
-  <!-- qa -> RabbitMQ -->
-  <path d="M 470 398 L 470 570" class="line"/>
-  <text x="480" y="542" class="edge">publish FeedbackEvent</text>
+  <!-- qa -> RabbitMQ（绕开 knowledge 框，走左侧通道） -->
+  <path d="M 370 398 L 370 420 L 310 420 L 310 550 L 470 550 L 470 570" class="line"/>
+  <text x="322" y="542" class="edge">publish FeedbackEvent</text>
 
   <!-- RabbitMQ -> MySQL -->
   <path d="M 595 619 L 690 619" class="line"/>
   <text x="604" y="611" class="edge">消费端幂等落库</text>
 
   <!-- 业务 -> Nacos（注册/发现/Config） -->
-  <path d="M 185 398 L 185 450 L 90 450 L 90 570" class="dash"/>
-  <text x="98" y="530" class="edge" fill="#6d28d9">注册 / 发现 / Config</text>
-  <path d="M 185 450 L 495 450" class="dash" opacity="0.45"/>
+  <path d="M 185 398 L 185 570" class="dash"/>
+  <text x="196" y="505" class="edge" fill="#6d28d9">注册 / 发现 / Config</text>
 
   <!-- 底部说明 -->
   <rect x="40" y="692" width="1120" height="68" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
