@@ -6,6 +6,7 @@
 - 最终形态：8 个容器（Nacos 3.3.1 / Elasticsearch 8.15 / RabbitMQ 3.13 / Gateway 5 + auth / knowledge / qa / meal）
 - 质量基线：`mvn test` **120/120**，9 个脚本（8 验证 + 1 演示）实机全绿
 - 完整版命令清单：[docs/从零复刻命令清单.md](../docs/从零复刻命令清单.md)
+- 按阶段一步步实操：[docs/分阶段操作手册.md](../docs/分阶段操作手册.md)（C-1 → C-6 → D，每阶段含命令、验收标准与回退）
 
 ---
 
