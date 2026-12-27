@@ -365,3 +365,4 @@ bash scripts/demo-full-flow.sh
 | [C-5 实机验证变更说明](docs/C-5_实机验证变更说明.md) | 同步给开发的修复清单、升级步骤与回滚指引 |
 | [压测与限流熔断报告](docs/压测与限流熔断报告.md) | C-6 Resilience4j 改造、实机量化数据与踩坑记录 |
 | [从零复刻命令清单](docs/从零复刻命令清单.md) | 环境准备、镜像拉取、启动顺序、各阶段开关与 9 个验证脚本一键清单 |
+| [从零复刻指南](reproduce/README.md) | 独立复刻目录入口，配套 `reproduce/docker-compose.yml` 可直接运行 |
